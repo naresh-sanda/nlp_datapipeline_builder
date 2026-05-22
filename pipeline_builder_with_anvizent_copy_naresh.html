@@ -1,0 +1,3524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pipeline Builder — Agentic v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* =====================================================
+     Tokens — Claude cream + coral
+     Coral budget: primary CTAs and focus only.
+     ===================================================== */
+  :root {
+    --bg:        #FAF9F5;
+    --bg-elev:   #FFFFFF;
+    --bg-muted:  #F4F2EC;
+    --bg-soft:   #EFEDE6;
+
+    --ink-1: #1C1917;
+    --ink-2: #57534E;
+    --ink-3: #A8A29E;
+    --ink-4: #D6D3D1;
+
+    --line:        #E7E5E0;
+    --line-2:      #D6D3D1;
+    --line-strong: #A8A29E;
+
+    /* Coral — reserved for next-action affordances and focus */
+    --accent:     #C2410C;
+    --accent-2:   #D97757;
+    --accent-bg:  #FBF1EC;
+    --accent-line:#F2D6C7;
+
+    /* Status */
+    --ok:    #15803D;  --ok-bg: #ECFDF3;  --ok-line: #CFEFD9;
+    --warn:  #B45309;  --warn-bg:#FEF6E7; --warn-line:#F4DDB1;
+    --err:   #B91C1C;  --err-bg: #FEF1F1; --err-line:#F1C7C7;
+    --info:  #1D4ED8;  --info-bg:#EEF2FF; --info-line:#D5DDF5;
+
+    /* Neutral accent (replaces former coral overuse) */
+    --tag:    #475569;  --tag-bg: #F1F4F8;  --tag-line:#DBE1EA;
+    --gold:   #A16207;  --gold-bg: #FAF4DD; --gold-line: #ECE0AB;
+
+    --f-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --f-serif:'Source Serif 4', 'Iowan Old Style', Georgia, serif;
+    --f-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    --r-sm: 8px;
+    --r:    12px;
+    --r-lg: 16px;
+    --shadow-sm: 0 1px 2px rgba(28,25,23,0.04);
+    --shadow:    0 4px 16px -4px rgba(28,25,23,0.06), 0 0 0 1px rgba(28,25,23,0.04);
+    --shadow-lg: 0 24px 48px -16px rgba(28,25,23,0.12);
+
+    /* Context section tints — light theme */
+    --ctx-business-bg: #f0f9ff;     --ctx-business-bd: #0284c7;     --ctx-business-ink: #075985;  --ctx-business-label: #0284c7;
+    --ctx-sources-bg:  #dbeafe;
+    --ctx-analyze-bg:  #dcfce7;     --ctx-analyze-circle-bg: #ecfdf5;  --ctx-analyze-circle-bd: #86efac;
+    --ctx-metrics-bg:  #fae8ff;     --ctx-metrics-ex-bg: #fdf4ff;      --ctx-metrics-ex-bd: #a855f7;  --ctx-metrics-ex-ink: #6b21a8;
+    --ctx-slice-bg:    #ffedd5;     --ctx-slice-pill-bg: #fff7ed;      --ctx-slice-pill-ink: #9a3412;  --ctx-slice-pill-bd: rgba(249,115,22,0.22);
+    --ctx-questions-bg:#cffafe;     --ctx-question-card-hover: #f0fdfa;
+    --ctx-scope-bg:    #fffbeb;
+    --ctx-card-bg:     #ffffff;
+    --ctx-card-bd:     rgba(15,23,42,0.06);
+    --ctx-source-primary-bg: #eff6ff;
+    --ctx-primary-badge-bg: #2563eb;
+    --ctx-primary-badge-ink: #ffffff;
+  }
+
+  /* =====================================================
+     Dark theme — override tokens, keep cream-coral spirit
+     ===================================================== */
+  [data-theme="dark"] {
+    --bg:        #1A1614;
+    --bg-elev:   #221E1A;
+    --bg-muted:  #1F1B17;
+    --bg-soft:   #161310;
+
+    --ink-1: #F5F0E8;
+    --ink-2: #BDB5AB;
+    --ink-3: #8A8278;
+    --ink-4: #4A4540;
+
+    --line:        #2E2925;
+    --line-2:      #3A342F;
+    --line-strong: #5C544D;
+
+    /* Coral remains the accent, slightly brighter for dark */
+    --accent:     #E0623D;
+    --accent-2:   #F08566;
+    --accent-bg:  #2A1A12;
+    --accent-line:#5C2D1A;
+
+    /* Status — slightly muted for dark surface */
+    --ok:    #4ADE80;  --ok-bg: #052E16;  --ok-line: #14532D;
+    --warn:  #FDBA74;  --warn-bg:#1F1408; --warn-line:#43230B;
+    --err:   #FB7185;  --err-bg: #1F0A0A; --err-line:#5F1B1B;
+    --info:  #93C5FD;  --info-bg:#0A1733; --info-line:#1E3A6F;
+
+    --tag:    #C7CDD6;  --tag-bg: #1B2030;  --tag-line:#2A324A;
+    --gold:   #FCD34D;  --gold-bg: #261F08; --gold-line: #483607;
+
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.32);
+    --shadow:    0 4px 16px -4px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.04);
+    --shadow-lg: 0 24px 48px -16px rgba(0,0,0,0.55);
+
+    /* Context section tints — dark theme */
+    --ctx-business-bg: #0a2a3d;     --ctx-business-bd: #38bdf8;     --ctx-business-ink: #bae6fd;  --ctx-business-label: #38bdf8;
+    --ctx-sources-bg:  #14233f;
+    --ctx-analyze-bg:  #0e2a1e;     --ctx-analyze-circle-bg: #052e16;  --ctx-analyze-circle-bd: #166534;
+    --ctx-metrics-bg:  #2a1438;     --ctx-metrics-ex-bg: #1e0a2d;      --ctx-metrics-ex-bd: #c084fc;  --ctx-metrics-ex-ink: #e9d5ff;
+    --ctx-slice-bg:    #2e1d09;     --ctx-slice-pill-bg: #1c1108;      --ctx-slice-pill-ink: #fdba74;  --ctx-slice-pill-bd: rgba(249,115,22,0.35);
+    --ctx-questions-bg:#0c2a2c;     --ctx-question-card-hover: #0a1f20;
+    --ctx-scope-bg:    #1d1808;
+    --ctx-card-bg:     #1c1916;
+    --ctx-card-bd:     rgba(255,255,255,0.08);
+    --ctx-source-primary-bg: #0d2547;
+    --ctx-primary-badge-bg: #3b82f6;
+    --ctx-primary-badge-ink: #ffffff;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin:0; padding:0; height:100%; }
+  body {
+    font-family: var(--f-sans);
+    font-size: 14px;
+    color: var(--ink-1);
+    background: var(--bg);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+  button { font-family: inherit; cursor: pointer; }
+  input, textarea, select { font-family: inherit; font-size: inherit; color: inherit; }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(28,25,23,.10); border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(28,25,23,.22); }
+
+  /* =====================================================
+     App shell
+     ===================================================== */
+  .app { display:flex; height:100vh; width:100vw; }
+
+  .rail {
+    width: 60px; flex-shrink:0;
+    background: var(--bg);
+    border-right: 1px solid var(--line);
+    display:flex; flex-direction:column; align-items:center;
+    padding: 12px 0;
+  }
+  .rail-logo {
+    width:36px; height:36px; border-radius:10px;
+    background: var(--ink-1); color:#FAF9F5;
+    display:flex; align-items:center; justify-content:center;
+    font-family: var(--f-serif); font-weight:600; font-size:18px; font-style:italic;
+    margin-bottom: 16px;
+  }
+  .rail-nav { display:flex; flex-direction:column; gap:4px; flex:1; align-items:center; }
+  .rail-item {
+    width:40px; height:40px; border-radius:10px;
+    display:flex; align-items:center; justify-content:center;
+    color: var(--ink-3); background: transparent; border: none;
+    position: relative; transition: all .15s ease;
+  }
+  .rail-item:hover { background: var(--bg-muted); color: var(--ink-1); }
+  .rail-item.active { background: var(--ink-1); color: #FAF9F5; }
+  .rail-item .tip {
+    position:absolute; left: calc(100% + 10px); top: 50%; transform: translateY(-50%);
+    background: var(--ink-1); color: #FAF9F5; font-size:12px; padding: 4px 8px;
+    border-radius: 6px; white-space: nowrap; opacity:0; pointer-events:none;
+    transition: opacity .15s ease; font-weight: 500; z-index: 200;
+  }
+  .rail-item:hover .tip { opacity: 1; }
+  .rail-bottom { display:flex; flex-direction:column; gap:8px; align-items:center; }
+  .avatar-sm {
+    width:32px; height:32px; border-radius:50%;
+    background: linear-gradient(135deg, #6B7280, #374151);
+    color:#fff; font-weight:600; font-size:12px;
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  /* =====================================================
+     Topbar
+     ===================================================== */
+  .main { flex:1; display:flex; flex-direction:column; min-width:0; min-height:0; }
+  .topbar {
+    height: 52px; flex-shrink:0;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+    display:flex; align-items:center; padding: 0 24px; gap: 14px;
+  }
+  .crumb { display:flex; align-items:center; gap:8px; color: var(--ink-2); font-size: 13px; }
+  .crumb .sep { color: var(--ink-4); }
+  .crumb b { color: var(--ink-1); font-weight: 600; }
+  .crumb-link {
+    color: var(--ink-2); cursor: pointer; padding: 2px 4px; border-radius: 4px;
+  }
+  .crumb-link:hover { background: var(--bg-muted); color: var(--ink-1); }
+  .topbar-spacer { flex: 1; }
+  .topbar-meta { display:flex; align-items:center; gap: 10px; }
+
+  .pill {
+    display:inline-flex; align-items:center; gap:6px;
+    padding: 4px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 500;
+    background: var(--bg-muted); color: var(--ink-2);
+    border: 1px solid var(--line);
+  }
+  .pill .dot { width:6px; height:6px; border-radius:999px; background: var(--ink-3); }
+  .pill.ok    { background: var(--ok-bg);   color: var(--ok);   border-color: var(--ok-line); }
+  .pill.ok .dot { background: var(--ok); }
+  .pill.warn  { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-line); }
+  .pill.warn .dot { background: var(--warn); }
+  .pill.err   { background: var(--err-bg);  color: var(--err);  border-color: var(--err-line); }
+  .pill.err .dot { background: var(--err); }
+  .pill.info  { background: var(--info-bg); color: var(--info); border-color: var(--info-line); }
+  .pill.info .dot { background: var(--info); }
+
+  /* Demo-as control — explicitly framed as a demo, not part of product chrome */
+  .demo-as {
+    display:inline-flex; align-items:center; gap: 8px;
+    padding: 4px 8px 4px 12px;
+    border: 1px dashed var(--line-strong);
+    border-radius: 999px;
+    background: transparent;
+    font-size: 11.5px; color: var(--ink-3);
+  }
+  .demo-as label { font-style: italic; font-family: var(--f-serif); }
+  .demo-as select {
+    border: none; background: transparent;
+    font-size: 12px; font-weight: 500; color: var(--ink-1);
+    padding: 2px 18px 2px 0;
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%2357534E' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right center;
+  }
+
+  /* Buttons */
+  .btn {
+    display:inline-flex; align-items:center; gap:8px;
+    height: 32px; padding: 0 13px;
+    border-radius: 8px; border: 1px solid var(--line-2);
+    background: var(--bg-elev); color: var(--ink-1);
+    font-weight: 500; font-size: 13px;
+    transition: all .15s ease;
+  }
+  .btn:hover { background: var(--bg-muted); }
+  .btn.ghost { background: transparent; border-color: transparent; color: var(--ink-2); }
+  .btn.ghost:hover { background: var(--bg-muted); color: var(--ink-1); }
+  /* Coral = "the next action the user should take" — used sparingly */
+  .btn.cta {
+    background: var(--accent); color: #fff; border-color: var(--accent);
+  }
+  .btn.cta:hover { background: #A8350A; }
+  .btn.dark { background: var(--ink-1); color:#FAF9F5; border-color: var(--ink-1); }
+  .btn.dark:hover { background: #000; }
+  .btn.sm { height: 26px; padding: 0 9px; font-size: 12px; border-radius: 6px; }
+  .btn.icon { width: 32px; height: 32px; padding: 0; justify-content: center; }
+  .btn svg { width: 14px; height: 14px; stroke-width: 2; }
+
+  /* =====================================================
+     Workspace
+     ===================================================== */
+  .ws { flex: 1; display:flex; min-height: 0; position: relative; }
+  .conv-pane {
+    flex: 1; min-width: 0; min-height: 0;
+    display:flex; flex-direction:column;
+    border-right: 1px solid var(--line);
+    background: var(--bg);
+  }
+  .art-pane {
+    width: 480px; flex-shrink: 0;
+    min-height: 0;
+    display:flex; flex-direction:column;
+    background: var(--bg-muted);
+    overflow: hidden;
+  }
+
+  /* =====================================================
+     Conversation
+     ===================================================== */
+  .conv-scroll {
+    flex: 1; overflow-y: auto;
+    padding: 28px 8% 24px;
+    scroll-behavior: smooth;
+  }
+  .conv-inner { max-width: 720px; margin: 0 auto; display:flex; flex-direction:column; gap: 22px; }
+
+  .msg { display:flex; gap: 12px; align-items: flex-start; }
+  .msg .ava {
+    width: 30px; height: 30px; border-radius: 8px;
+    flex-shrink: 0;
+    display:flex; align-items:center; justify-content:center;
+    font-weight: 600; font-size: 12px;
+  }
+  .msg.agent .ava {
+    background: var(--ink-1); color: #FAF9F5;
+    font-family: var(--f-serif); font-style: italic;
+  }
+  .msg.user { flex-direction: row-reverse; }
+  .msg.user .ava {
+    background: linear-gradient(135deg, #6B7280, #374151);
+    color:#fff;
+  }
+  .bubble { max-width: 92%; min-width: 0; }
+  .msg.user .bubble {
+    background: var(--ink-1); color: #FAF9F5;
+    padding: 10px 14px; border-radius: 14px 14px 4px 14px;
+    font-size: 14px;
+  }
+  .msg.agent .bubble { font-size: 14.5px; color: var(--ink-1); }
+  .msg.agent .bubble p { margin: 0 0 8px; }
+  .msg.agent .bubble p:last-child { margin-bottom: 0; }
+
+  /* Source Serif earns its keep: agent restates the user's intent in serif —
+     a visible "I'm reflecting your question back" voice */
+  .restate {
+    font-family: var(--f-serif); font-weight: 500;
+    font-size: 17px; line-height: 1.4;
+    color: var(--ink-1);
+    margin: 0 0 8px;
+    letter-spacing: -.005em;
+  }
+  .restate em { color: var(--accent); font-style: italic; }
+
+  .cite {
+    display:inline-flex; align-items:center; gap:3px;
+    padding: 1px 6px; border-radius: 4px;
+    background: var(--bg-muted); border: 1px solid var(--line);
+    font-family: var(--f-mono); font-size: 10.5px; color: var(--ink-2);
+    margin: 0 2px; text-decoration: none; cursor: help;
+  }
+  .cite:hover { background: var(--bg-soft); border-color: var(--line-2); color: var(--ink-1); }
+
+  /* Discovery questions: plain text + chips, not cards */
+  .quick-q {
+    margin-top: 8px;
+  }
+  .quick-q .q-text {
+    font-size: 14.5px; color: var(--ink-1);
+    margin: 0 0 8px;
+  }
+  .quick-q .q-sub {
+    font-size: 12.5px; color: var(--ink-3);
+    margin: 0 0 8px;
+  }
+  .chips { display:flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    padding: 5px 10px; border-radius: 6px;
+    background: var(--bg-elev); border: 1px solid var(--line-2);
+    font-size: 12.5px; color: var(--ink-1); font-weight: 500;
+    cursor: pointer; transition: all .15s ease;
+  }
+  .chip:hover { background: var(--bg-muted); border-color: var(--line-strong); }
+  .chip.picked {
+    background: var(--ok-bg); border-color: var(--ok-line); color: var(--ok);
+  }
+
+  /* Heavy moments use cards — metric proposal, plan, defer-up, deploy */
+  .sc {
+    margin-top: 12px;
+    background: var(--bg-elev);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+  .sc-head {
+    display:flex; align-items:center; gap: 8px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg-soft);
+    font-size: 11.5px; font-weight: 600; color: var(--ink-2);
+    text-transform: uppercase; letter-spacing: .05em;
+  }
+  .sc-icon {
+    width: 20px; height: 20px; border-radius: 5px;
+    background: var(--ink-1); color: var(--bg);
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink: 0;
+  }
+  .sc-icon svg { width: 11px; height: 11px; }
+  .sc-body { padding: 14px; }
+  .sc-actions {
+    display:flex; gap: 8px; padding: 10px 14px;
+    border-top: 1px solid var(--line);
+    background: var(--bg-soft);
+  }
+  .sc-actions .gap { flex: 1; }
+
+  /* Metric rows */
+  .metric-row {
+    display:flex; align-items:flex-start; gap: 10px;
+    padding: 10px 12px; border-radius: 8px;
+    background: var(--bg-soft); border: 1px solid var(--line);
+    margin-bottom: 8px;
+  }
+  .metric-row:last-child { margin-bottom: 0; }
+  .metric-row.new { background: var(--bg-elev); border-style: dashed; }
+  .metric-tag {
+    flex-shrink: 0;
+    padding: 2px 7px; border-radius: 4px;
+    font-size: 10px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .05em;
+    background: var(--tag-bg); color: var(--tag); border: 1px solid var(--tag-line);
+  }
+  .metric-row.new .metric-tag {
+    background: var(--bg); color: var(--ink-2); border-color: var(--line-strong);
+    border-style: dashed;
+  }
+  .metric-info { min-width: 0; flex: 1; }
+  .metric-name { font-family: var(--f-mono); font-size: 13px; font-weight: 500; color: var(--ink-1); }
+  .metric-desc { font-size: 12.5px; color: var(--ink-2); margin-top: 3px; }
+  .metric-meta { font-size: 11px; color: var(--ink-3); margin-top: 4px; font-family: var(--f-mono); }
+
+  /* Lineage mini-strip in plan card uses gold (mart) and tag-grey (sources) — no coral */
+  .lineage-mini {
+    display:flex; align-items:center; gap: 6px;
+    padding: 12px;
+    background: var(--bg-soft); border: 1px solid var(--line);
+    border-radius: 8px;
+    margin-bottom: 12px;
+    overflow-x: auto;
+  }
+  .lin-node {
+    flex-shrink: 0;
+    padding: 6px 10px; border-radius: 6px;
+    background: var(--bg-elev); border: 1px solid var(--line-2);
+    font-family: var(--f-mono); font-size: 11.5px; color: var(--ink-1);
+    font-weight: 500;
+  }
+  .lin-node.src  { background: var(--tag-bg); border-color: var(--tag-line); color: var(--tag); }
+  .lin-node.ext  { background: var(--gold-bg); border-color: var(--gold-line); color: var(--gold); border-style: dashed; }
+  .lin-node.mart { background: var(--bg-elev); border-color: var(--line-strong); color: var(--ink-1); }
+  .lin-node.final{ background: var(--ink-1); color: var(--bg); border-color: var(--ink-1); }
+  .lin-arr { color: var(--ink-3); font-family: var(--f-mono); font-size: 14px; flex-shrink: 0; }
+
+  .plan-line {
+    display:flex; align-items:flex-start; gap: 8px;
+    font-size: 12.5px; color: var(--ink-2);
+    padding: 5px 0;
+  }
+  .plan-line .bullet {
+    width: 14px; height: 14px; border-radius: 50%;
+    flex-shrink: 0; margin-top: 2px;
+    display:flex; align-items:center; justify-content:center;
+    background: var(--tag-bg); color: var(--tag);
+    font-size: 10px; font-weight: 700;
+  }
+  .plan-line code {
+    font-family: var(--f-mono); background: var(--bg-soft);
+    border: 1px solid var(--line);
+    padding: 1px 5px; border-radius: 4px;
+    font-size: 11.5px; color: var(--ink-1);
+  }
+
+  /* Defer-up: warm tone, but no coral */
+  .defer {
+    display:flex; gap: 12px; align-items:flex-start;
+    padding: 12px 14px; border-radius: 12px;
+    background: var(--warn-bg); border: 1px solid var(--warn-line);
+    margin-top: 12px;
+  }
+  .defer-icon {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--warn); color:#fff; flex-shrink:0;
+    display:flex; align-items:center; justify-content: center;
+    font-weight: 700; font-size: 12px;
+  }
+  .defer-body { flex: 1; min-width: 0; }
+  .defer-title { font-size: 13px; font-weight: 600; color: var(--ink-1); }
+  .defer-text { font-size: 12.5px; color: var(--ink-2); margin-top: 2px; }
+  .defer-actions { display:flex; gap: 8px; margin-top: 8px; }
+
+  /* Deploy proposal — agent issues this when the project is deployable.
+     This replaces the persistent deploy bar from v1. */
+  .deploy-card {
+    background: var(--ink-1); color: #FAF9F5;
+    border-radius: 12px; overflow: hidden;
+    margin-top: 12px;
+  }
+  .deploy-card .dc-head {
+    padding: 12px 16px;
+    border-bottom: 1px solid #2a2724;
+    display:flex; align-items:center; gap: 10px;
+    font-size: 11.5px; font-weight: 600; color: #C8C5BE;
+    text-transform: uppercase; letter-spacing: .05em;
+  }
+  .deploy-card .dc-icon {
+    width: 22px; height: 22px; border-radius: 5px;
+    background: var(--accent); color:#fff;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .deploy-card .dc-icon svg { width: 12px; height: 12px; }
+  .deploy-card .dc-body { padding: 14px 16px; }
+  .deploy-card .dc-summary {
+    font-size: 14px; color: #FAF9F5; margin: 0 0 10px;
+  }
+  .deploy-card .dc-meta {
+    font-family: var(--f-mono); font-size: 11.5px; color: #A8A29E;
+    line-height: 1.7;
+  }
+  .deploy-card .dc-actions {
+    padding: 10px 16px;
+    border-top: 1px solid #2a2724;
+    display:flex; gap: 8px;
+  }
+  .deploy-card .btn { background: transparent; color:#FAF9F5; border-color: #3a3633; }
+  .deploy-card .btn:hover { background: #2a2724; }
+  .deploy-card .btn.cta { background: var(--accent); border-color: var(--accent); }
+  .deploy-card .btn.cta:hover { background: #A8350A; }
+
+  /* Composer */
+  .composer {
+    flex-shrink: 0;
+    border-top: 1px solid var(--line);
+    background: var(--bg);
+    padding: 14px 8% 18px;
+  }
+  .composer-inner { max-width: 720px; margin: 0 auto; }
+  .composer-box {
+    display:flex; align-items: flex-end; gap: 8px;
+    padding: 10px 10px 10px 14px;
+    background: var(--bg-elev);
+    border: 1px solid var(--line-2);
+    border-radius: 14px;
+    box-shadow: var(--shadow-sm);
+  }
+  .composer-box:focus-within {
+    border-color: var(--accent-line);
+    box-shadow: 0 0 0 3px var(--accent-bg);
+  }
+  .composer textarea {
+    flex: 1;
+    border: none; background: transparent;
+    resize: none; outline: none;
+    font-size: 14px; line-height: 1.45;
+    padding: 4px 0;
+    min-height: 22px; max-height: 160px;
+  }
+  .composer-icons { display:flex; gap: 4px; align-items: center; }
+  .composer-icons button {
+    width: 30px; height: 30px; border-radius: 6px;
+    border: none; background: transparent; color: var(--ink-3);
+    display:flex; align-items:center; justify-content:center;
+    transition: all .15s ease;
+  }
+  .composer-icons button:hover { background: var(--bg-muted); color: var(--ink-1); }
+  .composer-icons button svg { width: 16px; height: 16px; stroke-width: 2; }
+  .composer-icons .send {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: var(--ink-1); color: var(--bg);
+  }
+  .composer-icons .send:hover { background: #000; color: var(--bg); }
+  .composer-meta {
+    display:flex; justify-content: space-between; align-items: center;
+    margin-top: 8px;
+    font-size: 11.5px; color: var(--ink-3);
+  }
+  .kbd {
+    font-family: var(--f-mono); font-size: 10.5px;
+    background: var(--bg-elev); border: 1px solid var(--line);
+    padding: 1px 5px; border-radius: 4px; color: var(--ink-2);
+  }
+
+  /* =====================================================
+     Empty state and New Full-Screen Views
+     ===================================================== */
+  .empty {
+    display:none; flex-direction: column;
+    align-items: center; justify-content: center;
+    flex: 1;
+    padding: 0 8% 80px;
+  }
+  .landing-view, .runs-view, .catalog-view, .rag-view {
+    display:none; flex-direction: column;
+    flex: 1; padding: 32px 8% 80px; overflow-y: auto;
+  }
+  body[data-mode="landing"] .landing-view { display: flex; }
+  body[data-mode="runs"] .runs-view { display: flex; }
+  body[data-mode="catalog"] .catalog-view { display: flex; }
+  body[data-mode="rag"] .rag-view { display: flex; }
+  body[data-mode="empty"] .empty { display: flex; }
+
+  /* Hide active builder panes when in non-builder modes */
+  body[data-mode="landing"] .conv-scroll, body[data-mode="landing"] .composer, body[data-mode="landing"] .art-pane, body[data-mode="landing"] .empty,
+  body[data-mode="runs"] .conv-scroll, body[data-mode="runs"] .composer, body[data-mode="runs"] .art-pane, body[data-mode="runs"] .empty,
+  body[data-mode="catalog"] .conv-scroll, body[data-mode="catalog"] .composer, body[data-mode="catalog"] .art-pane, body[data-mode="catalog"] .empty,
+  body[data-mode="rag"] .conv-scroll, body[data-mode="rag"] .composer, body[data-mode="rag"] .art-pane, body[data-mode="rag"] .empty,
+  body[data-mode="empty"] .conv-scroll, body[data-mode="empty"] .composer, body[data-mode="empty"] .art-pane { 
+    display:none; 
+  }
+  
+  body[data-mode="landing"] .conv-pane, body[data-mode="runs"] .conv-pane, 
+  body[data-mode="catalog"] .conv-pane, body[data-mode="rag"] .conv-pane, 
+  body[data-mode="empty"] .conv-pane { 
+    display: none; 
+  }
+
+  /* Hide project specific breadcrumbs in global views */
+  body[data-mode="landing"] .proj-spec, body[data-mode="runs"] .proj-spec,
+  body[data-mode="catalog"] .proj-spec, body[data-mode="rag"] .proj-spec,
+  body[data-mode="empty"] .proj-spec { 
+    display: none; 
+  }
+
+  .empty-hero { max-width: 620px; width: 100%; text-align: center; margin-bottom: 36px; }
+  .empty-hero h1 {
+    font-family: var(--f-serif); font-weight: 500;
+    font-size: 38px; line-height: 1.1; letter-spacing: -.02em;
+    color: var(--ink-1); margin: 0 0 12px;
+  }
+  .empty-hero p {
+    font-size: 14.5px; color: var(--ink-2); margin: 0;
+  }
+  .empty-input {
+    max-width: 620px; width: 100%;
+    background: var(--bg-elev);
+    border: 1px solid var(--line-2);
+    border-radius: 14px;
+    padding: 14px 14px 12px 18px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  .empty-input:focus-within { border-color: var(--accent-line); box-shadow: 0 0 0 3px var(--accent-bg), var(--shadow); }
+  .empty-input textarea {
+    width: 100%; border: none; outline: none;
+    background: transparent; resize: none;
+    font-size: 15px; line-height: 1.5;
+    min-height: 56px;
+    color: var(--ink-1);
+  }
+  .empty-input-row {
+    display:flex; align-items: center; gap: 8px; padding-top: 8px;
+    border-top: 1px solid var(--line);
+    margin-top: 4px;
+  }
+  .empty-input-row .gap { flex: 1; }
+
+  .empty-examples { max-width: 620px; width: 100%; }
+  .empty-examples .lab {
+    font-size: 11.5px; color: var(--ink-3);
+    text-transform: uppercase; letter-spacing: .08em;
+    margin-bottom: 10px;
+  }
+  .empty-ex-row { display:flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+  .empty-ex {
+    padding: 8px 12px; border-radius: 8px;
+    background: var(--bg-elev); border: 1px solid var(--line);
+    font-size: 13px; color: var(--ink-1);
+    cursor: pointer; text-align: left;
+    transition: all .15s ease;
+  }
+  .empty-ex:hover { background: var(--bg-muted); border-color: var(--line-strong); }
+  .empty-recent { display:grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .empty-rec {
+    padding: 12px; border-radius: 10px;
+    background: var(--bg-elev); border: 1px solid var(--line);
+    text-align: left; cursor: pointer;
+    transition: all .15s ease;
+  }
+  .empty-rec:hover { background: var(--bg-muted); border-color: var(--line-strong); }
+  .empty-rec .name { font-size: 12.5px; font-weight: 600; color: var(--ink-1); font-family: var(--f-mono); }
+  .empty-rec .meta { font-size: 11.5px; color: var(--ink-3); margin-top: 6px; }
+
+  /* =====================================================
+     Artifact rail — 3 tabs only
+     ===================================================== */
+  .art-tabs {
+    display:flex;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+  }
+  .art-tab {
+    flex: 1;
+    border: none; background: transparent;
+    padding: 14px 12px;
+    text-align: left;
+    border-right: 1px solid var(--line);
+    cursor: pointer;
+    transition: background .15s ease;
+    min-width: 0;
+  }
+  .art-tab:last-child { border-right: none; }
+  .art-tab:hover { background: var(--bg-muted); }
+  .art-tab.on { background: var(--bg-muted); }
+  .art-tab.on .art-tab-name { color: var(--ink-1); }
+  .art-tab-name {
+    font-size: 12px; font-weight: 600;
+    color: var(--ink-2);
+    text-transform: uppercase; letter-spacing: .05em;
+    display:flex; align-items:center; gap: 7px;
+  }
+  .art-tab-state {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--ink-4);
+    flex-shrink: 0;
+  }
+  .art-tab-state.ready    { background: var(--ok); }
+  .art-tab-state.progress { background: var(--accent); animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: .35; transform: scale(.85); }
+  }
+  .art-tab-sub {
+    font-size: 11px; color: var(--ink-3);
+    margin-top: 3px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+
+  .art-content {
+    flex: 1; overflow-y: auto;
+    padding: 18px;
+  }
+  .art-pane h3 {
+    font-family: var(--f-serif); font-weight: 500;
+    font-size: 18px; margin: 0 0 4px; color: var(--ink-1);
+    letter-spacing: -.01em;
+  }
+  .art-pane h4 {
+    font-size: 11.5px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .07em;
+    color: var(--ink-2); margin: 18px 0 8px;
+    display:flex; align-items: center; gap: 8px;
+  }
+  .art-pane h4:first-of-type { margin-top: 4px; }
+  .art-pane h4 .anchor-jump {
+    font-family: var(--f-mono); font-size: 10px; font-weight: 500;
+    color: var(--ink-3); padding: 1px 6px; border-radius: 4px;
+    background: var(--bg-elev); border: 1px solid var(--line);
+    text-transform: none; letter-spacing: 0;
+    cursor: pointer;
+  }
+  .art-pane h4 .anchor-jump:hover { color: var(--ink-1); border-color: var(--line-strong); }
+  .art-pane p { font-size: 13px; color: var(--ink-2); margin: 0 0 10px; }
+
+  .panel { display: none; }
+  .panel.on { display: block; }
+
+  .card {
+    background: var(--bg-elev); border: 1px solid var(--line);
+    border-radius: 10px; padding: 12px 14px;
+    margin-bottom: 10px;
+  }
+  .card .card-head {
+    display:flex; justify-content: space-between; align-items: center;
+    margin-bottom: 6px;
+  }
+  .card .card-title { font-size: 13px; font-weight: 600; color: var(--ink-1); }
+  .card .card-meta { font-size: 11px; color: var(--ink-3); font-family: var(--f-mono); }
+  .card p { margin: 0; font-size: 12.5px; color: var(--ink-2); }
+
+  /* Knowledge Q&A — editable affordance is the revision gesture */
+  .qa { padding: 12px 14px; background: var(--bg-elev); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; position: relative; }
+  .qa-q { font-size: 12.5px; color: var(--ink-2); margin: 0 0 4px; font-weight: 500; }
+  .qa-a { font-size: 13px; color: var(--ink-1); margin: 0; }
+  .qa-meta { display:flex; gap: 8px; align-items: center; margin-top: 8px; font-size: 11px; color: var(--ink-3); font-family: var(--f-mono); }
+  .qa-edit {
+    position: absolute; top: 10px; right: 10px;
+    width: 22px; height: 22px; border-radius: 5px;
+    border: 1px solid var(--line); background: var(--bg);
+    color: var(--ink-3);
+    display:flex; align-items:center; justify-content:center;
+    opacity: 0; transition: opacity .15s ease;
+  }
+  .qa:hover .qa-edit { opacity: 1; }
+  .qa-edit:hover { color: var(--ink-1); border-color: var(--line-strong); }
+  .qa-edit svg { width: 12px; height: 12px; }
+
+  /* Lineage SVG — interactive nodes */
+  .lineage-full {
+    background: var(--bg-elev); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px; margin-bottom: 12px;
+  }
+  .lineage-full svg .lin-rect {
+    cursor: pointer;
+    transition: filter .15s ease;
+  }
+  .lineage-full svg .lin-rect:hover { filter: brightness(0.97); }
+  .lineage-full .lin-help {
+    font-size: 11px; color: var(--ink-3); margin-top: 8px; text-align: center;
+    font-family: var(--f-mono);
+  }
+
+  /* DDL block — preserve SQL formatting; horizontal scroll always visible */
+  .ddl {
+    background: var(--ink-1); color: #FAF9F5;
+    border-radius: 10px; padding: 14px;
+    font-family: var(--f-mono); font-size: 10.5px; line-height: 1.7;
+    overflow-x: scroll;
+    overflow-y: hidden;
+    margin-bottom: 12px;
+    transition: box-shadow .25s ease;
+    scroll-margin-top: 16px;
+    white-space: pre;
+    max-width: 100%;
+    box-sizing: border-box;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.32) transparent;
+  }
+  .ddl::-webkit-scrollbar { height: 8px; width: 8px; }
+  .ddl::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 4px; }
+  .ddl::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.32); border-radius: 4px; }
+  .ddl::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.5); }
+  .ddl.flash { box-shadow: 0 0 0 3px var(--accent); }
+  .ddl .add { background: rgba(34,197,94,.18); color: #BBF7D0; display: inline-block; padding: 0 4px; border-radius: 3px; }
+  .ddl .kw  { color: #C5A4F7; }
+  .ddl .ty  { color: #93C5FD; }
+  .ddl .cm  { color: #A8A29E; font-style: italic; }
+
+  /* Connections list */
+  .conn-row {
+    display:flex; align-items:center; gap: 10px;
+    padding: 10px 12px; background: var(--bg-elev);
+    border: 1px solid var(--line); border-radius: 10px;
+    margin-bottom: 8px;
+  }
+  .conn-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: var(--bg-muted); color: var(--ink-2);
+    display:flex; align-items:center; justify-content:center;
+    font-family: var(--f-mono); font-weight: 600; font-size: 11px;
+    flex-shrink: 0;
+  }
+  .conn-info { min-width: 0; flex: 1; }
+  .conn-name { font-size: 13px; font-weight: 500; color: var(--ink-1); }
+  .conn-sub  { font-size: 11.5px; color: var(--ink-3); margin-top: 2px; font-family: var(--f-mono); }
+
+  /* Schedule */
+  .field { margin-bottom: 12px; }
+  .field label { display:block; font-size: 12px; font-weight: 500; color: var(--ink-2); margin-bottom: 4px; }
+  .field input, .field select {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid var(--line-2);
+    background: var(--bg-elev);
+    border-radius: 6px; font-size: 13px;
+  }
+  .field input:focus, .field select:focus { outline: none; border-color: var(--accent-line); box-shadow: 0 0 0 3px var(--accent-bg); }
+  .field .hint { font-size: 11.5px; color: var(--ink-3); margin-top: 4px; }
+  .twocol { display:grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  /* =====================================================
+     Analyst-friendly context — colored sections, no jargon
+     ===================================================== */
+  .ctx-intro {
+    color: var(--ink-2);
+    font-size: 13px;
+    line-height: 1.55;
+    margin: 0 0 16px;
+  }
+
+  /* 1. Business Question */
+  .ctx-business {
+    display: flex; gap: 12px;
+    background: var(--ctx-business-bg);
+    border-left: 4px solid var(--ctx-business-bd);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+  .ctx-business .ctx-icon { font-size: 22px; flex-shrink: 0; line-height: 1.2; }
+  .ctx-business .ctx-label {
+    font-size: 10.5px; text-transform: uppercase; letter-spacing: .07em;
+    color: var(--ctx-business-label); font-weight: 700; margin-bottom: 4px;
+  }
+  .ctx-business p { margin: 0; font-size: 13px; color: var(--ctx-business-ink); line-height: 1.55; }
+
+  /* Generic colored section block */
+  .ctx-block {
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .ctx-block.sources   { background: var(--ctx-sources-bg); }
+  .ctx-block.analyze   { background: var(--ctx-analyze-bg); }
+  .ctx-block.metrics   { background: var(--ctx-metrics-bg); }
+  .ctx-block.slice     { background: var(--ctx-slice-bg); }
+  .ctx-block.questions { background: var(--ctx-questions-bg); }
+  .ctx-block.scope     { background: var(--ctx-scope-bg); }
+  .ctx-block-head {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 700;
+    color: var(--ink-1);
+    margin-bottom: 12px;
+  }
+  .ctx-block-head .e { font-size: 18px; line-height: 1; }
+
+  /* Data Sources */
+  .ctx-sources-grid {
+    display: grid; grid-template-columns: 1fr; gap: 10px;
+  }
+  .ctx-source-card {
+    background: var(--ctx-card-bg);
+    border: 1px solid var(--ctx-card-bd);
+    border-radius: 10px;
+    padding: 12px;
+  }
+  .ctx-source-card.primary {
+    border: 2px solid var(--ctx-primary-badge-bg);
+    background: linear-gradient(180deg, var(--ctx-source-primary-bg) 0%, var(--ctx-card-bg) 60%);
+  }
+  .ctx-source-head {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 10px;
+  }
+  .ctx-source-logo {
+    width: 34px; height: 34px;
+    border-radius: 7px;
+    background: #1e40af; color: white;
+    display: grid; place-items: center;
+    font-weight: 700; font-size: 11px;
+    flex-shrink: 0;
+    font-family: var(--f-mono);
+  }
+  .ctx-source-card.primary .ctx-source-logo { background: #0284c7; }
+  .ctx-source-name { font-size: 13.5px; font-weight: 600; line-height: 1.2; }
+  .ctx-source-type { font-size: 11px; color: var(--ink-2); margin-top: 2px; }
+  .ctx-primary-badge {
+    margin-left: auto;
+    font-size: 9.5px; padding: 2px 6px;
+    background: var(--ctx-primary-badge-bg); color: var(--ctx-primary-badge-ink);
+    border-radius: 4px;
+    text-transform: uppercase; letter-spacing: .05em;
+    font-weight: 700;
+  }
+  .ctx-source-items { list-style: none; padding: 0; margin: 0; }
+  .ctx-source-items li {
+    font-size: 12px; padding: 3px 0;
+    display: flex; gap: 8px; align-items: flex-start;
+    color: var(--ink-1);
+    line-height: 1.45;
+  }
+  .ctx-source-items .e { flex-shrink: 0; line-height: 1.45; }
+
+  /* Analyze cards */
+  .ctx-analyze-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  }
+  .ctx-analyze-card {
+    background: var(--ctx-card-bg);
+    border-radius: 10px;
+    padding: 12px 10px;
+    text-align: center;
+    border: 1px solid var(--ctx-card-bd);
+  }
+  .ctx-analyze-circle {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: var(--ctx-analyze-circle-bg);
+    border: 2px solid var(--ctx-analyze-circle-bd);
+    margin: 0 auto 6px;
+    display: grid; place-items: center;
+    font-size: 18px;
+  }
+  .ctx-analyze-name {
+    font-size: 12.5px; font-weight: 600;
+    margin-bottom: 3px;
+    color: var(--ink-1);
+  }
+  .ctx-analyze-q {
+    font-size: 11px; color: var(--ink-2);
+    line-height: 1.4;
+  }
+
+  /* Metric cards */
+  .ctx-metric-card {
+    background: var(--ctx-card-bg);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 8px;
+    border: 1px solid var(--ctx-card-bd);
+  }
+  .ctx-metric-card:last-child { margin-bottom: 0; }
+  .ctx-metric-head {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 6px;
+  }
+  .ctx-metric-icon { font-size: 16px; }
+  .ctx-metric-name {
+    font-size: 13.5px; font-weight: 700;
+    color: var(--ink-1);
+  }
+  .ctx-metric-desc {
+    font-size: 12.5px; color: var(--ink-2);
+    line-height: 1.5;
+    margin-bottom: 8px;
+  }
+  .ctx-metric-example {
+    background: var(--ctx-metrics-ex-bg);
+    border-left: 3px solid var(--ctx-metrics-ex-bd);
+    padding: 8px 10px;
+    border-radius: 0 6px 6px 0;
+    font-size: 11.5px;
+    color: var(--ink-1);
+    line-height: 1.5;
+  }
+  .ctx-metric-example b { color: var(--ctx-metrics-ex-ink); }
+
+  /* Slice & dice */
+  .ctx-slice-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  }
+  .ctx-slice-card {
+    background: var(--ctx-card-bg);
+    border-radius: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--ctx-card-bd);
+  }
+  .ctx-slice-head {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12.5px; font-weight: 600;
+    margin-bottom: 7px;
+    color: var(--ink-1);
+  }
+  .ctx-slice-pills {
+    display: flex; flex-wrap: wrap; gap: 4px;
+  }
+  .ctx-slice-pill {
+    font-size: 10.5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--ctx-slice-pill-bg);
+    color: var(--ctx-slice-pill-ink);
+    border: 1px solid var(--ctx-slice-pill-bd);
+    font-weight: 500;
+  }
+
+  /* Sample questions */
+  .ctx-question-grid {
+    display: grid; grid-template-columns: 1fr; gap: 6px;
+  }
+  .ctx-question-card {
+    background: var(--ctx-card-bg);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex; gap: 10px; align-items: flex-start;
+    border: 1px solid var(--ctx-card-bd);
+    transition: background .15s ease;
+  }
+  .ctx-question-card:hover { background: var(--ctx-question-card-hover); }
+  .ctx-question-emoji { font-size: 15px; flex-shrink: 0; line-height: 1.4; }
+  .ctx-question-text {
+    font-size: 12.5px;
+    color: var(--ink-1);
+    line-height: 1.45;
+  }
+
+  /* Scope list */
+  .ctx-scope-list { list-style: none; padding: 0; margin: 0; }
+  .ctx-scope-list li {
+    padding: 6px 0;
+    display: flex; gap: 10px; align-items: flex-start;
+    font-size: 12.5px;
+    color: var(--ink-1);
+    line-height: 1.5;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+  }
+  .ctx-scope-list li:last-child { border-bottom: none; }
+  .ctx-scope-icon { font-size: 15px; flex-shrink: 0; line-height: 1.5; }
+  .ctx-scope-label { font-weight: 600; margin-right: 4px; }
+
+  /* Metric tags (NEW / REUSED) */
+  .ctx-tag-new, .ctx-tag-reused {
+    font-size: 10px; font-weight: 600;
+    padding: 1px 6px; border-radius: 4px;
+    margin-left: 6px;
+  }
+  .ctx-tag-new {
+    color: var(--gold);
+    background: var(--gold-bg);
+    border: 1px solid var(--gold-line);
+  }
+  .ctx-tag-reused {
+    color: var(--ok);
+    background: var(--ok-bg);
+    border: 1px solid var(--ok-line);
+  }
+
+  /* Context footer */
+  .ctx-footer-row {
+    margin-top: 6px;
+    padding: 10px 12px;
+    background: var(--bg-soft);
+    border: 1px dashed var(--line);
+    border-radius: 10px;
+    display: flex; justify-content: space-between; gap: 12px;
+    font-size: 11px;
+    color: var(--ink-3);
+    line-height: 1.4;
+  }
+  .ctx-footer-row b { color: var(--ink-1); font-weight: 600; }
+
+  /* JSON action bar — copy/download above the pre */
+  .json-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .json-actions .btn { gap: 6px; }
+  .json-actions .btn.copied {
+    background: var(--ok-bg);
+    color: var(--ok);
+    border-color: var(--ok-line);
+  }
+  .json-actions-meta {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--ink-3);
+    font-family: var(--f-mono);
+  }
+
+  /* JSON pane — preserve formatting; horizontal scroll always visible */
+  .json-pre {
+    background: var(--ink-1); color: #FAF9F5;
+    border-radius: 10px; padding: 14px;
+    font-family: var(--f-mono); font-size: 10.5px; line-height: 1.7;
+    overflow-x: scroll;
+    overflow-y: hidden;
+    margin: 0 0 12px;
+    white-space: pre;
+    max-width: 100%;
+    box-sizing: border-box;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.32) transparent;
+  }
+  .json-pre::-webkit-scrollbar { height: 8px; width: 8px; }
+  .json-pre::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 4px; }
+  .json-pre::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.32); border-radius: 4px; }
+  .json-pre::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.5); }
+  .json-pre .k { color: #FCA5A5; }
+  .json-pre .s { color: #BEF264; }
+  .json-pre .n { color: #FCD34D; }
+  .json-pre .c { color: #A8A29E; font-style: italic; }
+  .json-tip {
+    font-size: 11.5px; color: var(--ink-2);
+    padding: 8px 12px; background: var(--bg-elev);
+    border: 1px solid var(--line); border-radius: 8px;
+    margin-bottom: 10px;
+    line-height: 1.5;
+  }
+  .json-tip b { color: var(--ink-1); }
+
+  /* Summary preview */
+  .summary-preview {
+    background: var(--bg-elev); border: 1px solid var(--line);
+    border-radius: 10px; padding: 18px;
+    margin-bottom: 12px;
+  }
+  .summary-preview .h {
+    font-family: var(--f-serif);
+    font-size: 17px; font-weight: 500;
+    color: var(--ink-1); margin: 0 0 8px;
+    letter-spacing: -.01em;
+  }
+  .summary-preview .t {
+    font-size: 11.5px; color: var(--ink-3);
+    text-transform: uppercase; letter-spacing: .08em;
+    margin-top: 14px; margin-bottom: 6px;
+  }
+  .summary-preview p { font-size: 13px; color: var(--ink-1); line-height: 1.55; margin: 0 0 8px; }
+
+  .pending-block {
+    padding: 16px; border-radius: 10px;
+    background: var(--bg-elev); border: 1px dashed var(--line-2);
+    text-align: center;
+    font-size: 12.5px; color: var(--ink-3);
+  }
+
+  /* =====================================================
+     Topbar reconciliation toggle — compact, always-visible "top" placement
+     ===================================================== */
+  .topbar-recon {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 12px;
+    height: 32px;
+    border-radius: 999px;
+    border: 1px solid var(--line-2);
+    background: var(--bg-elev);
+    cursor: pointer;
+    transition: all .15s ease;
+  }
+  .topbar-recon:hover { border-color: var(--line-strong); }
+  .topbar-recon input[type="checkbox"] {
+    position: absolute; opacity: 0; pointer-events: none;
+  }
+  .topbar-recon-switch {
+    width: 28px; height: 16px;
+    border-radius: 999px;
+    background: var(--ink-4);
+    position: relative;
+    flex-shrink: 0;
+    transition: background .2s ease;
+  }
+  .topbar-recon-switch::after {
+    content: "";
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--bg-elev);
+    transition: transform .2s ease;
+    box-shadow: 0 1px 2px rgba(0,0,0,.18);
+  }
+  .topbar-recon input:checked ~ .topbar-recon-switch {
+    background: var(--accent);
+  }
+  .topbar-recon input:checked ~ .topbar-recon-switch::after {
+    transform: translateX(12px);
+  }
+  .topbar-recon-text {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .topbar-recon input:checked ~ .topbar-recon-text {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  /* When enabled: tighten to "Reconciliation: on" */
+  .topbar-recon input:checked ~ .topbar-recon-text::before {
+    content: "Reconciliation enabled ✓";
+  }
+  .topbar-recon input:checked ~ .topbar-recon-text { font-size: 0; line-height: 0; }
+  .topbar-recon input:checked ~ .topbar-recon-text::before {
+    font-size: 12.5px; line-height: 1.2;
+  }
+
+  /* =====================================================
+     Reconciliation toggle (in-card form, used in conv-pane Plan cards)
+     ===================================================== */
+  .recon-toggle {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border: 1px dashed var(--line-strong);
+    border-radius: 10px;
+    background: var(--bg-soft);
+    transition: all .2s ease;
+  }
+  .recon-toggle.enabled {
+    border-style: solid;
+    border-color: var(--accent-line);
+    background: var(--accent-bg);
+  }
+  .recon-toggle-label {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    cursor: pointer;
+  }
+  .recon-toggle-label input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .recon-toggle-switch {
+    width: 36px; height: 20px;
+    border-radius: 999px;
+    background: var(--ink-4);
+    position: relative;
+    flex-shrink: 0;
+    margin-top: 2px;
+    transition: background .2s ease;
+  }
+  .recon-toggle-switch::after {
+    content: "";
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--bg-elev);
+    transition: transform .2s ease;
+    box-shadow: 0 1px 2px rgba(0,0,0,.15);
+  }
+  .recon-toggle-label input:checked ~ .recon-toggle-switch {
+    background: var(--accent);
+  }
+  .recon-toggle-label input:checked ~ .recon-toggle-switch::after {
+    transform: translateX(16px);
+  }
+  .recon-toggle-text {
+    flex: 1;
+    min-width: 0;
+  }
+  .recon-toggle-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-1);
+    margin-bottom: 3px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .recon-toggle-badge {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--accent-bg);
+    color: var(--accent);
+    border: 1px solid var(--accent-line);
+    font-weight: 600;
+  }
+  .recon-toggle-desc {
+    font-size: 12px;
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+
+  /* =====================================================
+     Anvizent dropdown — appears in topbar when reconciliation enabled
+     ===================================================== */
+  .anvizent-dropdown {
+    position: relative;
+  }
+  .anvizent-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid var(--accent-line);
+    background: var(--accent-bg);
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 12.5px;
+    transition: all .15s ease;
+  }
+  .anvizent-btn:hover { background: #F5DCC9; }
+  .anvizent-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-bg);
+    animation: anvizPulse 2s ease-in-out infinite;
+  }
+  @keyframes anvizPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(194, 65, 12, 0); }
+    50% { box-shadow: 0 0 0 4px rgba(194, 65, 12, 0.18); }
+  }
+  .anvizent-menu {
+    position: absolute;
+    top: calc(100% + 8px); right: 0;
+    width: 340px;
+    background: var(--bg-elev);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow-lg);
+    z-index: 50;
+    display: none;
+    overflow: hidden;
+  }
+  .anvizent-menu.open { display: block; }
+  .anvizent-menu-head {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg-soft);
+  }
+  .anvizent-menu-body {
+    max-height: 60vh;
+    overflow-y: auto;
+  }
+  .anvizent-section {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .anvizent-section:last-child { border-bottom: none; }
+  .anvizent-section-label {
+    padding: 6px 14px;
+    font-size: 10.5px;
+    color: var(--ink-3);
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    font-weight: 600;
+  }
+  .anvizent-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    cursor: pointer;
+    transition: background .12s;
+  }
+  .anvizent-item:hover { background: var(--bg-muted); }
+  .anvizent-item-icon {
+    width: 26px; height: 26px;
+    border-radius: 6px;
+    display: grid; place-items: center;
+    font-weight: 600;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+  .anvizent-item-count {
+    background: var(--ink-1);
+    color: var(--bg);
+    border-radius: 999px;
+    padding: 1px 7px;
+    font-size: 10.5px;
+    font-weight: 600;
+  }
+  .anvizent-menu-foot {
+    padding: 10px 12px;
+    border-top: 1px solid var(--line);
+    background: var(--bg-soft);
+  }
+
+  /* Anvizent inline sheet (when a menu item is clicked) */
+  .anviz-sheet {
+    position: fixed; inset: 0;
+    background: rgba(28,25,23,0.32);
+    z-index: 110;
+    display: none;
+    opacity: 0;
+    transition: opacity .2s ease;
+    align-items: center;
+    justify-content: center;
+  }
+  .anviz-sheet.open { display: flex; opacity: 1; }
+  .anviz-sheet-card {
+    width: min(640px, 90vw);
+    max-height: 80vh;
+    background: var(--bg-elev);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow-lg);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    transform: translateY(20px);
+    transition: transform .25s cubic-bezier(.4,0,.2,1);
+  }
+  .anviz-sheet.open .anviz-sheet-card { transform: translateY(0); }
+  .anviz-sheet-head {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg-soft);
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  }
+  .anviz-sheet-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px;
+  }
+  .anviz-sheet-foot {
+    padding: 12px 16px;
+    border-top: 1px solid var(--line);
+    background: var(--bg-soft);
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  /* =====================================================
+     Dev console drawer — calling-agent surface, not a persona
+     ===================================================== */
+  .devcon-overlay {
+    position: fixed; inset: 0;
+    background: rgba(28,25,23,0.32);
+    opacity: 0; pointer-events: none;
+    transition: opacity .2s ease;
+    z-index: 100;
+  }
+  body[data-devcon="open"] .devcon-overlay { opacity: 1; pointer-events: auto; }
+
+  .devcon {
+    position: fixed; right: 0; top: 0; bottom: 0;
+    width: min(720px, 100vw);
+    background: var(--bg-elev);
+    border-left: 1px solid var(--line);
+    transform: translateX(100%);
+    transition: transform .25s cubic-bezier(.4,0,.2,1);
+    z-index: 101;
+    display:flex; flex-direction: column;
+    box-shadow: var(--shadow-lg);
+  }
+  body[data-devcon="open"] .devcon { transform: translateX(0); }
+
+  .devcon-head {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--line);
+    display:flex; align-items:center; gap: 12px;
+    background: var(--bg);
+  }
+  .devcon-head .title {
+    font-family: var(--f-serif); font-size: 17px; font-weight: 500;
+    color: var(--ink-1); letter-spacing: -.01em;
+  }
+  .devcon-head .sub { font-size: 12px; color: var(--ink-2); margin-top: 1px; }
+  .devcon-body { flex: 1; overflow-y: auto; padding: 18px; }
+
+  .devcon-banner {
+    padding: 11px 14px;
+    background: var(--info-bg); border: 1px solid var(--info-line);
+    border-radius: 8px; font-size: 12.5px; color: var(--info);
+    margin-bottom: 16px;
+    display:flex; gap: 8px; align-items: flex-start;
+  }
+  .devcon-banner svg { flex-shrink:0; margin-top: 2px; width: 14px; height: 14px; }
+
+  /* Sequence diagram for state machine transitions */
+  .seq {
+    display:grid; grid-template-columns: 120px 1fr 120px;
+    gap: 0;
+    margin-bottom: 16px;
+  }
+  .seq-col-head {
+    text-align: center; padding: 10px;
+    background: var(--bg); border: 1px solid var(--line);
+    font-size: 11.5px; font-weight: 600; color: var(--ink-2);
+    text-transform: uppercase; letter-spacing: .05em;
+  }
+  .seq-col-head:first-child { border-radius: 10px 0 0 0; }
+  .seq-col-head:last-child  { border-radius: 0 10px 0 0; }
+  .seq-col-head.mid { background: var(--ink-1); color: #FAF9F5; border-color: var(--ink-1); border-radius: 0; }
+  .seq-row {
+    grid-column: 1 / span 3;
+    display:grid; grid-template-columns: 120px 1fr 120px;
+    border-left: 1px solid var(--line); border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .seq-row:last-child {
+    border-radius: 0 0 10px 10px;
+  }
+  .seq-stage {
+    padding: 14px 10px;
+    background: var(--bg-soft); border-right: 1px solid var(--line);
+    font-size: 11.5px; font-weight: 600; color: var(--ink-2);
+    display:flex; flex-direction: column; gap: 4px;
+  }
+  .seq-stage .num {
+    font-family: var(--f-mono); color: var(--ink-3);
+    font-size: 10.5px;
+  }
+  .seq-arrows {
+    padding: 14px 12px;
+    display:flex; flex-direction: column; gap: 8px;
+    min-height: 80px;
+  }
+  .seq-tick {
+    display:flex; align-items: flex-start; gap: 10px;
+    font-family: var(--f-mono); font-size: 11px;
+    color: var(--ink-1);
+  }
+  .seq-tick .arr {
+    flex-shrink: 0; width: 14px;
+    color: var(--ink-3); font-weight: 600;
+  }
+  .seq-tick.req .arr { color: var(--accent); }
+  .seq-tick.res .arr { color: var(--ok); }
+  .seq-tick code {
+    font-family: var(--f-mono); font-size: 11px;
+    background: var(--bg-soft); padding: 1px 5px; border-radius: 3px;
+    border: 1px solid var(--line);
+  }
+  .seq-state {
+    padding: 14px 10px;
+    background: var(--bg-soft); border-left: 1px solid var(--line);
+    font-size: 11px; color: var(--ink-2);
+    display:flex; flex-direction: column; gap: 4px;
+    font-family: var(--f-mono);
+  }
+
+  .devcon-payload {
+    background: var(--ink-1); color: #FAF9F5;
+    border-radius: 10px; padding: 12px 14px;
+    font-family: var(--f-mono); font-size: 11px; line-height: 1.6;
+    overflow-x: auto;
+    margin-bottom: 14px;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  .devcon-payload .label {
+    font-size: 10.5px; color: #A8A29E;
+    text-transform: uppercase; letter-spacing: .08em;
+    margin-bottom: 6px;
+  }
+  .devcon-payload pre {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .devcon-payload .k { color: #FCA5A5; }
+  .devcon-payload .s { color: #BEF264; }
+  .devcon-payload .n { color: #FCD34D; }
+
+</style>
+</head>
+<body data-mode="landing" data-persona="business">
+
+<div class="app">
+
+  <!-- Left rail -->
+  <aside class="rail">
+    <div class="rail-logo">A</div>
+    <div class="rail-nav">
+      <button class="rail-item" aria-label="Home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="18" height="18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+        </svg>
+        <span class="tip">Home</span>
+      </button>
+      <button class="rail-item active" aria-label="Pipeline Builder">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="18" height="18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M12 2v4M12 18v4M2 12h4M18 12h4"></path>
+        </svg>
+        <span class="tip">Pipeline Builder</span>
+      </button>
+      <button class="rail-item" aria-label="Spark Runs">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="18" height="18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        <span class="tip">Spark Runs</span>
+      </button>
+      <button class="rail-item" aria-label="Data Catalog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="18" height="18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+          <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+          <line x1="12" y1="22.08" x2="12" y2="12"></line>
+        </svg>
+        <span class="tip">Data Catalog</span>
+      </button>
+      <button class="rail-item" aria-label="RAG &amp; Learning">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="18" height="18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+        </svg>
+        <span class="tip">RAG &amp; Learning</span>
+      </button>
+    </div>
+    <div class="rail-bottom">
+      <button class="rail-item" aria-label="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="18" height="18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path>
+        </svg>
+        <span class="tip">Settings</span>
+      </button>
+      <div class="avatar-sm" title="Maya R. · Director of Ops">MR</div>
+    </div>
+  </aside>
+
+  <!-- Main column -->
+  <main class="main">
+
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="crumb">
+        <span>Acme Industries</span>
+        <span class="sep">/</span>
+        <span class="crumb-link" onclick="setMode('landing')">Projects</span>
+        <span class="sep proj-spec">/</span>
+        <b id="proj-name" class="proj-spec">2026-q3-sku-rationalization</b>
+      </div>
+      <div class="topbar-spacer"></div>
+      <div class="topbar-meta">
+
+        <!-- Topbar reconciliation toggle — at the top, always visible -->
+        <label class="topbar-recon" title="Route this pipeline's outputs through the Reconciliation Engine">
+          <input type="checkbox" id="topbarReconToggle" onchange="setReconciliation(this.checked)">
+          <span class="topbar-recon-switch"></span>
+          <span class="topbar-recon-text">Enable reconciliation</span>
+        </label>
+
+        <!-- Reconciliation dropdown (appears only when reconciliation is enabled) -->
+        <div class="anvizent-dropdown" id="anvizentDropdown" style="display: none;">
+          <button class="anvizent-btn" onclick="toggleAnvizentMenu()" aria-haspopup="true">
+            <span class="anvizent-dot"></span>
+            <span>Reconciliation</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="11" height="11"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="anvizent-menu" id="anvizentMenu">
+            <div class="anvizent-menu-head">
+              <div style="font-weight:600; font-size:13px;">Reconciliation Agent</div>
+              <div style="font-size:11.5px; color:var(--ink-3);">Reconciliation enabled for this pipeline</div>
+            </div>
+            <div class="anvizent-menu-body">
+              <div class="anvizent-section">
+                <div class="anvizent-section-label">Watching for this pipeline</div>
+                <div class="anvizent-item" onclick="openAnvizentView('exceptions')">
+                  <span class="anvizent-item-icon" style="background:var(--err-bg); color:var(--err);">!</span>
+                  <div style="flex:1;"><div style="font-size:12.5px; font-weight:500;">Open exceptions</div><div style="font-size:11px; color:var(--ink-3);">2 records failed validation</div></div>
+                  <span class="anvizent-item-count">2</span>
+                </div>
+                <div class="anvizent-item" onclick="openAnvizentView('approvals')">
+                  <span class="anvizent-item-icon" style="background:var(--warn-bg); color:var(--warn);">⏱</span>
+                  <div style="flex:1;"><div style="font-size:12.5px; font-weight:500;">Pending approvals</div><div style="font-size:11px; color:var(--ink-3);">1 waiting on Sarah Chen</div></div>
+                  <span class="anvizent-item-count">1</span>
+                </div>
+                <div class="anvizent-item" onclick="openAnvizentView('rules')">
+                  <span class="anvizent-item-icon" style="background:var(--info-bg); color:var(--info);">≡</span>
+                  <div style="flex:1;"><div style="font-size:12.5px; font-weight:500;">Active rules</div><div style="font-size:11px; color:var(--ink-3);">7 rules govern this pipeline</div></div>
+                  <span class="anvizent-item-count">7</span>
+                </div>
+              </div>
+              <div class="anvizent-section">
+                <div class="anvizent-section-label">Reconciliation artifacts</div>
+                <div class="anvizent-item" onclick="openAnvizentView('facts')">
+                  <span class="anvizent-item-icon" style="background:var(--ok-bg); color:var(--ok);">◆</span>
+                  <div style="flex:1;"><div style="font-size:12.5px; font-weight:500;">Committed facts</div><div style="font-size:11px; color:var(--ink-3);">View proof trees + lineage</div></div>
+                </div>
+                <div class="anvizent-item" onclick="openAnvizentView('references')">
+                  <span class="anvizent-item-icon" style="background:var(--bg-muted); color:var(--ink-2);">⚙</span>
+                  <div style="flex:1;"><div style="font-size:12.5px; font-weight:500;">Reference data</div><div style="font-size:11px; color:var(--ink-3);">Dimensions this pipeline depends on</div></div>
+                </div>
+                <div class="anvizent-item" onclick="openAnvizentView('audit')">
+                  <span class="anvizent-item-icon" style="background:var(--bg-muted); color:var(--ink-2);">◷</span>
+                  <div style="flex:1;"><div style="font-size:12.5px; font-weight:500;">Audit log</div><div style="font-size:11px; color:var(--ink-3);">Append-only reconciliation events</div></div>
+                </div>
+              </div>
+              <div class="anvizent-section">
+                <div class="anvizent-section-label">Ask the Reconciliation Agent</div>
+                <div class="anvizent-item" onclick="openAnvizentView('agent')">
+                  <span class="anvizent-item-icon" style="background:linear-gradient(135deg,#C2410C,#D97757); color:white;">✦</span>
+                  <div style="flex:1;"><div style="font-size:12.5px; font-weight:500;">Open Reconciliation Agent</div><div style="font-size:11px; color:var(--ink-3);">Conversational reconciliation</div></div>
+                </div>
+              </div>
+            </div>
+            <div class="anvizent-menu-foot">
+              <button class="btn sm" style="width:100%;" onclick="openAnvizentFull()">Open Full Reconciliation App →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="demo-as" title="This control demonstrates persona-aware rendering. In production, persona is auto-detected from identity.">
+          <label>demo as</label>
+          <select id="persona-sel" onchange="setPersona(this.value)">
+            <option value="business">Business user</option>
+            <option value="analyst">Analyst</option>
+          </select>
+        </div>
+        <button class="btn ghost icon" title="Open Dev Console (calling-agent view)" onclick="setDevcon(true)" aria-label="Dev Console">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+        </button>
+
+        <!-- Theme toggle (sun/moon) -->
+        <button class="btn ghost icon" title="Toggle theme" onclick="toggleTheme()" aria-label="Toggle theme">
+          <svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+          <svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Workspace -->
+    <div class="ws">
+
+      <!-- Empty state -->
+      <div class="empty">
+        <div class="empty-hero">
+          <h1>What do you want to know?</h1>
+          <p>Ask a business question. The agent runs the discovery, builds the data, and returns reconciled results.</p>
+        </div>
+        <div class="empty-input">
+          <textarea placeholder="e.g. Which products grew margin year-over-year while losing revenue?"></textarea>
+          <div class="empty-input-row">
+            <span style="font-size: 11.5px; color: var(--ink-3);">Pipeline Builder · usually 2–6 minutes from question to answer</span>
+            <div class="gap"></div>
+            <button class="btn cta sm" onclick="setMode('populated')">Ask agent →</button>
+          </div>
+        </div>
+        <div class="empty-examples">
+          <div class="lab">Or pick up something familiar</div>
+          <div class="empty-ex-row">
+            <button class="empty-ex" onclick="setMode('populated')">Products growing margin but losing revenue</button>
+            <button class="empty-ex" onclick="setMode('populated')">What's driving churn this quarter</button>
+            <button class="empty-ex" onclick="setMode('populated')">Regional pipeline coverage variance</button>
+          </div>
+          <div class="lab">Recent projects</div>
+          <div class="empty-recent">
+            <button class="empty-rec">
+              <div class="name">2026-q3-sku-rationalization</div>
+              <div class="meta">Maya · in progress · plan stage</div>
+            </button>
+            <button class="empty-rec">
+              <div class="name">q1-margin-shift</div>
+              <div class="meta">Devon · live · daily refresh</div>
+            </button>
+            <button class="empty-rec">
+              <div class="name">q4-pricing-bands</div>
+              <div class="meta">Devon · archived 2026-04-22</div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Landing View -->
+      <div class="landing-view">
+        <h1 style="font-family: var(--f-serif); font-size: 32px; font-weight: 500; margin-bottom: 24px; color: var(--ink-1);">Welcome to Pipeline Builder</h1>
+        <div style="display:flex; gap:16px; margin-bottom: 32px;">
+          <div class="card" style="flex:1;">
+            <div class="card-head"><span class="card-title">Active Pipelines</span><span class="card-meta">24</span></div>
+            <p>2 currently running</p>
+          </div>
+          <div class="card" style="flex:1;">
+            <div class="card-head"><span class="card-title">Reconciliation Alerts</span><span class="card-meta" style="color:var(--err);">3</span></div>
+            <p>Requires attention</p>
+          </div>
+          <div class="card" style="flex:1; display:flex; align-items:center; justify-content:center; border:none; background:transparent;">
+            <button class="btn cta" onclick="setMode('empty')" style="width:100%; height:100%; justify-content:center; font-size:14px;">+ Create Pipeline</button>
+          </div>
+        </div>
+        <h3 style="font-family: var(--f-serif); font-size: 20px; font-weight: 500; margin-bottom: 16px; color: var(--ink-1);">Recent Projects</h3>
+        <div class="empty-recent" style="grid-template-columns: repeat(2, 1fr);">
+          <button class="empty-rec" onclick="setMode('populated')"><div class="name">2026-q3-sku-rationalization</div><div class="meta">Maya · in progress · plan stage</div></button>
+          <button class="empty-rec" onclick="setMode('populated')"><div class="name">q1-margin-shift</div><div class="meta">Devon · live · daily refresh</div></button>
+        </div>
+      </div>
+
+      <!-- Runs View -->
+      <div class="runs-view">
+        <h1 style="font-family: var(--f-serif); font-size: 28px; font-weight: 500; margin-bottom: 24px; color: var(--ink-1);">Pipeline Jobs</h1>
+        <div id="newDeployedJob" class="card" style="margin-bottom: 12px; display:none; align-items:center; gap: 16px; border: 1px solid var(--warn);">
+           <span class="pill warn" style="width:80px; justify-content:center;">Deploying</span>
+           <div style="flex:1;"><div style="font-weight:600; color:var(--ink-1);">job_new_pipeline_deploy</div><div style="font-size:12px; color:var(--ink-3);">Just now</div></div>
+           <div style="font-family:var(--f-mono); font-size:12px; color:var(--ink-2);">...</div>
+        </div>
+        <div class="card" style="margin-bottom: 12px; display:flex; align-items:center; gap: 16px;">
+           <span class="pill ok" style="width:80px; justify-content:center;">Completed</span>
+           <div style="flex:1;"><div style="font-weight:600; color:var(--ink-1);">job_extend_dim_product</div><div style="font-size:12px; color:var(--ink-3);">Today 04:00 ET</div></div>
+           <div style="font-family:var(--f-mono); font-size:12px; color:var(--ink-2);">45s</div>
+        </div>
+        <div class="card" style="margin-bottom: 12px; display:flex; align-items:center; gap: 16px;">
+           <span class="pill ok" style="width:80px; justify-content:center;">Completed</span>
+           <div style="flex:1;"><div style="font-weight:600; color:var(--ink-1);">job_build_mart_product_yoy</div><div style="font-size:12px; color:var(--ink-3);">Today 04:01 ET</div></div>
+           <div style="font-family:var(--f-mono); font-size:12px; color:var(--ink-2);">112s</div>
+        </div>
+        <div class="card" style="margin-bottom: 12px; display:flex; align-items:center; gap: 16px;">
+           <span class="pill warn" style="width:80px; justify-content:center;">Running</span>
+           <div style="flex:1;"><div style="font-weight:600; color:var(--ink-1);">job_build_sku_rationalization</div><div style="font-size:12px; color:var(--ink-3);">Started 2m ago</div></div>
+           <div style="font-family:var(--f-mono); font-size:12px; color:var(--ink-2);">...</div>
+        </div>
+      </div>
+
+      <!-- Catalog View -->
+      <div class="catalog-view">
+        <h1 style="font-family: var(--f-serif); font-size: 28px; font-weight: 500; margin-bottom: 24px; color: var(--ink-1);">Data Catalog</h1>
+        <h3 style="font-size: 14px; font-weight: 600; text-transform:uppercase; letter-spacing:1px; margin-bottom: 16px; color:var(--ink-2);">Sources</h3>
+        <div style="display:flex; gap:12px; margin-bottom: 32px;">
+           <div class="card" style="flex:1;">
+             <div style="font-weight:600; margin-bottom:4px; color:var(--ink-1);">Orders (Postgres)</div>
+             <p style="font-size:12px;">Revenue per order, quantities, currency.</p>
+           </div>
+           <div class="card" style="flex:1;">
+             <div style="font-weight:600; margin-bottom:4px; color:var(--ink-1);">Products Master (ERP)</div>
+             <p style="font-size:12px;">Product line and category classification.</p>
+           </div>
+        </div>
+        <h3 style="font-size: 14px; font-weight: 600; text-transform:uppercase; letter-spacing:1px; margin-bottom: 16px; color:var(--ink-2);">Approved Metrics</h3>
+        <div class="card" style="margin-bottom:8px; color:var(--ink-1);"><b>Gross Margin %</b> (finance/v3) — (revenue - cogs - freight) / revenue</div>
+        <div class="card" style="margin-bottom:8px; color:var(--ink-1);"><b>Revenue Recognized USD</b> — Revenue at order-recognized date.</div>
+      </div>
+
+      <!-- RAG Knowledge Base View -->
+      <div class="rag-view" style="padding:0; flex-direction:row; overflow:hidden;">
+        
+        <!-- Left Sidebar: Connectors -->
+        <div style="width: 260px; border-right: 1px solid var(--line); padding: 24px; display:flex; flex-direction:column; background:var(--bg-soft); overflow-y:auto; flex-shrink:0;">
+          <h2 style="font-family: var(--f-serif); font-size: 18px; font-weight: 500; margin-bottom: 20px; color: var(--ink-1);">Agent Learning</h2>
+          <div style="display:flex; flex-direction:column; gap:6px; margin-bottom: 24px;">
+            <button class="btn" id="rag-nav-patterns" style="justify-content:flex-start; background:var(--bg-elev); border-color:var(--accent-line); color:var(--accent);" onclick="switchRagView('patterns')">
+              <span style="margin-right:8px; font-size:16px;">🧠</span> Learned Patterns
+            </button>
+          </div>
+
+          <h2 style="font-family: var(--f-serif); font-size: 18px; font-weight: 500; margin-bottom: 20px; color: var(--ink-1);">Connectors</h2>
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            <button class="btn ghost" id="rag-nav-sf" style="justify-content:flex-start;" onclick="switchRagView('files')">
+              <span style="margin-right:8px; font-size:16px;">☁️</span> Salesforce
+            </button>
+            <button class="btn ghost" style="justify-content:flex-start;">
+              <span style="margin-right:8px; font-size:16px;">💼</span> SAP ERP
+            </button>
+            <button class="btn ghost" style="justify-content:flex-start;">
+              <span style="margin-right:8px; font-size:16px;">💳</span> Stripe
+            </button>
+            <div style="height:1px; background:var(--line); margin: 8px 0;"></div>
+            <button class="btn ghost" style="justify-content:flex-start;">
+              <span style="margin-right:8px; font-size:16px;">📚</span> Global Glossaries
+            </button>
+          </div>
+        </div>
+
+        <!-- === VIEW 1: PATTERNS === -->
+        <div id="rag-view-patterns" style="flex:1; display:flex;">
+          <!-- Middle Area: Patterns Feed -->
+          <div style="flex:1; padding: 32px 40px; overflow-y: auto; display:flex; flex-direction:column; background:var(--bg); border-right: 1px solid var(--line);">
+            <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:24px;">
+              <div>
+                <h1 style="font-family: var(--f-serif); font-size: 28px; font-weight: 500; color: var(--ink-1); margin-bottom:8px;">Auto-Learned Patterns</h1>
+                <div style="font-size:13px; color:var(--ink-3);">Pending pipeline logic extracted from user confirmations. Review before they enter the active Knowledge Base.</div>
+              </div>
+            </div>
+            
+            <div style="border: 1px solid var(--line); border-radius: 10px; overflow:hidden; background:var(--bg-elev);">
+              <div style="display:flex; padding:12px 16px; background:var(--bg-soft); border-bottom:1px solid var(--line); font-size:11.5px; font-weight:600; color:var(--ink-3); text-transform:uppercase; letter-spacing:.05em;">
+                <div style="flex:1;">Original Prompt</div>
+                <div style="flex:1;">Extracted Pattern</div>
+                <div style="width:140px; text-align:right;">Actions</div>
+              </div>
+              
+              <!-- Pattern Row -->
+              <div class="rag-file-row" style="display:flex; padding:16px; border-bottom:1px solid var(--line); font-size:13px; transition: opacity 0.2s; align-items:center;">
+                <div style="flex:1; padding-right:16px;">
+                  <div style="font-style:italic; color:var(--ink-1); margin-bottom:8px;">"product lines: margin gain yoy & revenue loss yoy"</div>
+                  <div style="font-size:11px; color:var(--ink-3);">Maya · Today 10:45 AM</div>
+                </div>
+                <div style="flex:1; padding-right:16px;">
+                  <div style="font-family:var(--f-mono); font-size:11.5px; color:var(--ink-1); background:var(--bg-soft); padding:8px; border-radius:6px; border:1px solid var(--line);">Source (orders, products) → DW (dim_product ext) → DM (mart_product_yoy)</div>
+                </div>
+                <div style="width:140px; display:flex; justify-content:flex-end; gap:8px;">
+                  <button class="btn sm ghost" style="color:var(--err);" onclick="this.closest('.rag-file-row').style.opacity=0; setTimeout(()=>this.closest('.rag-file-row').remove(), 200)">Reject</button>
+                  <button class="btn sm cta" style="background:var(--ok-bg); color:var(--ok); border-color:var(--ok-line);" onclick="const b=this; b.textContent='Approved ✓'; setTimeout(() => { this.closest('.rag-file-row').style.opacity=0; setTimeout(()=>this.closest('.rag-file-row').remove(), 200) }, 1000)">Approve</button>
+                </div>
+              </div>
+
+              <!-- Pattern Row 2 -->
+              <div class="rag-file-row" style="display:flex; padding:16px; font-size:13px; transition: opacity 0.2s; align-items:center;">
+                <div style="flex:1; padding-right:16px;">
+                  <div style="font-style:italic; color:var(--ink-1); margin-bottom:8px;">"sales by region excluding internal test accounts"</div>
+                  <div style="font-size:11px; color:var(--ink-3);">Devon · Yesterday 4:12 PM</div>
+                </div>
+                <div style="flex:1; padding-right:16px;">
+                  <div style="font-family:var(--f-mono); font-size:11.5px; color:var(--ink-1); background:var(--bg-soft); padding:8px; border-radius:6px; border:1px solid var(--line);">Source (sfdc_opps) → DW (dim_account filter internal=false) → DM (sales_by_region)</div>
+                </div>
+                <div style="width:140px; display:flex; justify-content:flex-end; gap:8px;">
+                  <button class="btn sm ghost" style="color:var(--err);" onclick="this.closest('.rag-file-row').style.opacity=0; setTimeout(()=>this.closest('.rag-file-row').remove(), 200)">Reject</button>
+                  <button class="btn sm cta" style="background:var(--ok-bg); color:var(--ok); border-color:var(--ok-line);" onclick="const b=this; b.textContent='Approved ✓'; setTimeout(() => { this.closest('.rag-file-row').style.opacity=0; setTimeout(()=>this.closest('.rag-file-row').remove(), 200) }, 1000)">Approve</button>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Right Area: Pattern Inspector -->
+          <div style="width: 340px; padding: 24px; display:flex; flex-direction:column; background:var(--bg-soft); overflow-y:auto; flex-shrink:0;">
+            <h2 style="font-family: var(--f-serif); font-size: 18px; font-weight: 500; margin-bottom: 20px; color: var(--ink-1);">Pattern Inspector</h2>
+            
+            <div class="card" style="margin-bottom: 16px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+                <div style="font-weight:600; color:var(--ink-1);">YoY Margin & Revenue</div>
+                <span class="pill warn">Pending Review</span>
+              </div>
+              <div style="font-size:12px; color:var(--ink-2); line-height:1.4; margin-bottom:12px;">
+                The agent derived this 3-layer architecture from the user's acceptance in project <b>prj_8f2c9a</b>. 
+              </div>
+              <div style="display:flex; justify-content:space-between; font-size:12px; border-top:1px solid var(--line); padding-top:8px;">
+                <span style="color:var(--ink-3);">Confidence Score</span>
+                <span style="color:var(--ok); font-weight:600;">0.91</span>
+              </div>
+            </div>
+            
+            <h3 style="font-size: 13px; font-weight: 600; color:var(--ink-2); text-transform:uppercase; letter-spacing:.05em; margin: 16px 0 12px;">Payload Snapshot</h3>
+            <div style="background:var(--bg-elev); border:1px solid var(--line); border-radius:8px; padding:12px; font-family:var(--f-mono); font-size:11px; color:var(--ink-2); white-space:pre-wrap; overflow-x:auto; margin-bottom: 24px;">{
+  "pattern_id": "pat_992x1",
+  "triggers": ["margin gain yoy", "revenue loss yoy", "sku rationalization"],
+  "architecture": {
+    "source": ["orders", "products_master"],
+    "dw": ["dim_product (extend)"],
+    "dm": ["mart_product_yoy"]
+  },
+  "metrics": ["Margin Gain YoY", "Revenue Change YoY"]
+}</div>
+          </div>
+        </div>
+
+        <!-- === VIEW 2: FILES === -->
+        <div id="rag-view-files" style="display:none; flex:1;">
+          <!-- Middle Area: Files -->
+          <div style="flex:1; padding: 32px 40px; overflow-y: auto; display:flex; flex-direction:column; background:var(--bg); border-right: 1px solid var(--line);">
+            <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:24px;">
+              <div>
+                <h1 style="font-family: var(--f-serif); font-size: 28px; font-weight: 500; color: var(--ink-1); margin-bottom:8px;">Salesforce Knowledge</h1>
+                <div style="font-size:13px; color:var(--ink-3);">Manage schema docs, field definitions, and mapping rules for Salesforce.</div>
+              </div>
+              <button class="btn cta" onclick="const b=this; const t=b.textContent; b.textContent='Uploading...'; setTimeout(() => { b.textContent='✓ Uploaded'; b.style.backgroundColor='var(--ok-bg)'; b.style.color='var(--ok)'; b.style.borderColor='var(--ok-line)'; setTimeout(()=> { b.textContent=t; b.style=''; }, 2000) }, 800)">+ Upload File</button>
+            </div>
+            
+            <div class="empty-input" style="max-width:100%; margin-bottom: 24px;">
+              <textarea placeholder="Search documents..." style="min-height: 24px; padding-top:4px;"></textarea>
+            </div>
+            
+            <div style="border: 1px solid var(--line); border-radius: 10px; overflow:hidden; background:var(--bg-elev);">
+              <div style="display:flex; padding:12px 16px; background:var(--bg-soft); border-bottom:1px solid var(--line); font-size:11.5px; font-weight:600; color:var(--ink-3); text-transform:uppercase; letter-spacing:.05em;">
+                <div style="flex:2;">File Name</div>
+                <div style="flex:1;">Uploaded</div>
+                <div style="flex:1;">Size</div>
+                <div style="width:60px; text-align:right;">Actions</div>
+              </div>
+              
+              <div class="rag-file-row" style="display:flex; padding:12px 16px; border-bottom:1px solid var(--line); align-items:center; font-size:13px; transition: opacity 0.2s;">
+                <div style="flex:2; display:flex; align-items:center; gap:8px; color:var(--ink-1); font-weight:500;">
+                  <span style="font-size:16px;">📄</span> opportunity_stages_definitions.csv
+                </div>
+                <div style="flex:1; color:var(--ink-2);">Oct 12, 2025</div>
+                <div style="flex:1; color:var(--ink-3); font-family:var(--f-mono);">12 KB</div>
+                <div style="width:60px; text-align:right;">
+                  <button class="btn ghost icon sm" onclick="this.closest('.rag-file-row').style.opacity=0; setTimeout(()=>this.closest('.rag-file-row').remove(), 200)" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button>
+                </div>
+              </div>
+              
+              <div class="rag-file-row" style="display:flex; padding:12px 16px; border-bottom:1px solid var(--line); align-items:center; font-size:13px; transition: opacity 0.2s;">
+                <div style="flex:2; display:flex; align-items:center; gap:8px; color:var(--ink-1); font-weight:500;">
+                  <span style="font-size:16px;">📑</span> sf_custom_fields_mapping_v3.pdf
+                </div>
+                <div style="flex:1; color:var(--ink-2);">Nov 01, 2025</div>
+                <div style="flex:1; color:var(--ink-3); font-family:var(--f-mono);">1.4 MB</div>
+                <div style="width:60px; text-align:right;">
+                  <button class="btn ghost icon sm" onclick="this.closest('.rag-file-row').style.opacity=0; setTimeout(()=>this.closest('.rag-file-row').remove(), 200)" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button>
+                </div>
+              </div>
+
+              <div class="rag-file-row" style="display:flex; padding:12px 16px; align-items:center; font-size:13px; transition: opacity 0.2s;">
+                <div style="flex:2; display:flex; align-items:center; gap:8px; color:var(--ink-1); font-weight:500;">
+                  <span style="font-size:16px;">📝</span> sfdc_account_hierarchy_rules.md
+                </div>
+                <div style="flex:1; color:var(--ink-2);">Nov 15, 2025</div>
+                <div style="flex:1; color:var(--ink-3); font-family:var(--f-mono);">8 KB</div>
+                <div style="width:60px; text-align:right;">
+                  <button class="btn ghost icon sm" onclick="this.closest('.rag-file-row').style.opacity=0; setTimeout(()=>this.closest('.rag-file-row').remove(), 200)" title="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Area: File Details & Testing -->
+          <div style="width: 340px; padding: 24px; display:flex; flex-direction:column; background:var(--bg-soft); overflow-y:auto; flex-shrink:0;">
+            <h2 style="font-family: var(--f-serif); font-size: 18px; font-weight: 500; margin-bottom: 20px; color: var(--ink-1);">File Inspector</h2>
+            
+            <div class="card" style="margin-bottom: 16px;">
+              <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
+                <span style="font-size:20px;">📄</span>
+                <div style="font-weight:600; color:var(--ink-1); line-height:1.3; word-break:break-all;">opportunity_stages_definitions.csv</div>
+              </div>
+              <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:12px;">
+                <span style="color:var(--ink-3);">Status</span>
+                <span class="pill ok">Indexed</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:12px;">
+                <span style="color:var(--ink-3);">Chunks</span>
+                <span style="font-family:var(--f-mono); color:var(--ink-2);">24</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; font-size:12px;">
+                <span style="color:var(--ink-3);">Last synced</span>
+                <span style="color:var(--ink-2);">Oct 12, 2025</span>
+              </div>
+            </div>
+            
+            <h3 style="font-size: 13px; font-weight: 600; color:var(--ink-2); text-transform:uppercase; letter-spacing:.05em; margin: 16px 0 12px;">Data Preview</h3>
+            <div style="background:var(--bg-elev); border:1px solid var(--line); border-radius:8px; padding:12px; font-family:var(--f-mono); font-size:11px; color:var(--ink-2); white-space:pre-wrap; overflow-x:auto; margin-bottom: 24px;">stage_id, stage_name, probability, category
+1, Prospecting, 10, Pipeline
+2, Qualification, 20, Pipeline
+3, Needs Analysis, 30, Best Case
+...</div>
+
+            <h3 style="font-size: 13px; font-weight: 600; color:var(--ink-2); text-transform:uppercase; letter-spacing:.05em; margin: 0 0 12px;">Test Retrieval</h3>
+            <div style="flex:1; background:var(--bg-elev); border:1px solid var(--line); border-radius:10px; display:flex; flex-direction:column; overflow:hidden;">
+              <div style="flex:1; padding:12px; overflow-y:auto; font-size:12px; color:var(--ink-2); display:flex; flex-direction:column; gap:12px;">
+                <div style="align-self:flex-end; background:var(--accent-bg); color:var(--accent); padding:8px 12px; border-radius:8px 8px 0 8px;">What is the probability for Qualification?</div>
+                <div style="align-self:flex-start; background:var(--bg-soft); border:1px solid var(--line); padding:8px 12px; border-radius:8px 8px 8px 0;">Based on the file, the probability for the <strong>Qualification</strong> stage is <strong>20%</strong>.</div>
+              </div>
+              <div style="border-top:1px solid var(--line); padding:8px; background:var(--bg);">
+                <div style="display:flex; gap:8px;">
+                  <input type="text" placeholder="Ask a question..." style="flex:1; border:1px solid var(--line); border-radius:6px; padding:6px 10px; font-size:12px; background:var(--bg-soft); outline:none;">
+                  <button class="btn sm cta" style="padding:0 12px;" onclick="const t=this; const o=t.textContent; t.textContent='...'; setTimeout(()=>{t.textContent=o}, 1000)">Send</button>
+                </div>
+              </div>
+            </div>
+            
+          </div>
+        </div>
+
+        <script>
+          function switchRagView(view) {
+            document.getElementById('rag-view-patterns').style.display = view === 'patterns' ? 'flex' : 'none';
+            document.getElementById('rag-view-files').style.display = view === 'files' ? 'flex' : 'none';
+            
+            document.getElementById('rag-nav-patterns').style.background = view === 'patterns' ? 'var(--bg-elev)' : 'transparent';
+            document.getElementById('rag-nav-patterns').style.borderColor = view === 'patterns' ? 'var(--accent-line)' : 'transparent';
+            document.getElementById('rag-nav-patterns').style.color = view === 'patterns' ? 'var(--accent)' : 'inherit';
+            if(view !== 'patterns') document.getElementById('rag-nav-patterns').classList.add('ghost');
+            else document.getElementById('rag-nav-patterns').classList.remove('ghost');
+            
+            document.getElementById('rag-nav-sf').style.background = view === 'files' ? 'var(--bg-elev)' : 'transparent';
+            document.getElementById('rag-nav-sf').style.borderColor = view === 'files' ? 'var(--accent-line)' : 'transparent';
+            document.getElementById('rag-nav-sf').style.color = view === 'files' ? 'var(--accent)' : 'inherit';
+            if(view !== 'files') document.getElementById('rag-nav-sf').classList.add('ghost');
+            else document.getElementById('rag-nav-sf').classList.remove('ghost');
+          }
+        </script>
+      </div>
+
+      <!-- Populated: conversation pane -->
+      <div class="conv-pane">
+        <div class="conv-scroll" id="convScroll">
+
+          <!-- ============= BUSINESS USER conversation ============= -->
+          <div class="conv-inner persona-only business" id="conv-business">
+
+            <!-- Stage: question -->
+            <div class="msg user" data-stage="question">
+              <div class="ava">MR</div>
+              <div class="bubble">I want to find products that grew margin year-over-year but lost revenue. The "more profitable but smaller" set. I want to use this for the QBR next Tuesday.</div>
+            </div>
+
+            <div class="msg agent" data-stage="question">
+              <div class="ava">A</div>
+              <div class="bubble">
+                <p class="restate">You want products where <em>gross margin grew YoY</em> but <em>revenue fell YoY</em> — sorted by largest margin gain. Targeting the QBR Tuesday so this is fresh by Monday.</p>
+                <p>Three small things to make the answer match what you mean.</p>
+              </div>
+            </div>
+
+            <!-- Stage: discovery — plain text + chips, NOT cards -->
+            <div class="msg agent" data-stage="discovery">
+              <div class="ava">A</div>
+              <div class="bubble">
+                <div class="quick-q">
+                  <p class="q-text">By "product," do you mean SKU, product line, or category?</p>
+                  <p class="q-sub">SKU is most granular (~14k). Lines sit at 412. Categories are 38.</p>
+                  <div class="chips">
+                    <button class="chip">SKU</button>
+                    <button class="chip picked">Product line ✓</button>
+                    <button class="chip">Category</button>
+                    <button class="chip">Show me one of each</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="msg user" data-stage="discovery">
+              <div class="ava">MR</div>
+              <div class="bubble">Product line. SKU is too noisy for the QBR.</div>
+            </div>
+
+            <div class="msg agent" data-stage="discovery">
+              <div class="ava">A</div>
+              <div class="bubble">
+                <div class="quick-q">
+                  <p class="q-text">Period alignment — fiscal year or calendar?</p>
+                  <div class="chips">
+                    <button class="chip picked">Fiscal year ✓</button>
+                    <button class="chip">Calendar</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="msg user" data-stage="discovery">
+              <div class="ava">MR</div>
+              <div class="bubble">Fiscal. Same as the rest of finance.</div>
+            </div>
+
+            <div class="msg agent" data-stage="discovery">
+              <div class="ava">A</div>
+              <div class="bubble">
+                <div class="quick-q">
+                  <p class="q-text">Include discontinued SKUs?</p>
+                  <div class="chips">
+                    <button class="chip">Yes</button>
+                    <button class="chip picked">No ✓</button>
+                    <button class="chip">Flag separately</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="msg user" data-stage="discovery">
+              <div class="ava">MR</div>
+              <div class="bubble">No. They distort the signal.</div>
+            </div>
+
+            <!-- Stage: metrics — heavy moment, card earns it -->
+            <div class="msg agent" data-stage="metrics">
+              <div class="ava">A</div>
+              <div class="bubble">
+                <p>Two of the three metrics already exist in your catalog. Finance owns them and refreshes weekly <a class="cite" title="catalog reference">cat:finance/v3</a>.</p>
+                <div class="sc">
+                  <div class="sc-head">
+                    <div class="sc-icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"></line><line x1="18" y1="20" x2="18" y2="4"></line><line x1="6" y1="20" x2="6" y2="16"></line></svg>
+                    </div>
+                    Metric proposal · 2 reused · 1 new
+                  </div>
+                  <div class="sc-body">
+                    <div class="metric-row">
+                      <div class="metric-tag">reuse</div>
+                      <div class="metric-info">
+                        <div class="metric-name">gross_margin_pct</div>
+                        <div class="metric-desc">(revenue − cogs − freight) / revenue. Owned by Finance, refreshed weekly. Freight is included.</div>
+                        <div class="metric-meta">owner: finance@acme · last update: 2 days ago</div>
+                      </div>
+                    </div>
+                    <div class="metric-row">
+                      <div class="metric-tag">reuse</div>
+                      <div class="metric-info">
+                        <div class="metric-name">revenue_recognized_usd</div>
+                        <div class="metric-desc">Revenue at order-recognized date in USD. Multi-currency-normalized.</div>
+                        <div class="metric-meta">owner: finance@acme · used by 14 reports</div>
+                      </div>
+                    </div>
+                    <div class="metric-row new">
+                      <div class="metric-tag">new</div>
+                      <div class="metric-info">
+                        <div class="metric-name">margin_gain_yoy</div>
+                        <div class="metric-desc">Year-over-year change in gross_margin_pct, in percentage points. Period-aligned.</div>
+                        <div class="metric-meta">proposed · I'll register this for reuse</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="sc-actions">
+                    <button class="btn sm">Edit definitions</button>
+                    <div class="gap"></div>
+                    <button class="btn sm">Reject</button>
+                    <button class="btn cta sm">Accept all</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="msg user" data-stage="metrics">
+              <div class="ava">MR</div>
+              <div class="bubble">Accept all.</div>
+            </div>
+
+            <!-- Stage: plan — heavy moment, card earns it -->
+            <div class="msg agent" data-stage="plan">
+              <div class="ava">A</div>
+              <div class="bubble">
+                <p class="restate">Here's what I'd build.</p>
+                <div class="sc">
+                  <div class="sc-head">
+                    <div class="sc-icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                    </div>
+                    Plan · awaiting your accept
+                  </div>
+                  <div class="sc-body">
+                    <div class="lineage-mini">
+                      <span class="lin-node src">orders</span>
+                      <span class="lin-arr">→</span>
+                      <span class="lin-node ext">dim_product +2 cols</span>
+                      <span class="lin-arr">→</span>
+                      <span class="lin-node mart">mart_product_yoy</span>
+                      <span class="lin-arr">→</span>
+                      <span class="lin-node final">sku_rationalization</span>
+                    </div>
+                    <div class="plan-line"><div class="bullet">+</div><div><b>Extend</b> existing <code>dim_product</code> with <code>margin_gain_yoy</code> and <code>revenue_change_yoy</code>. No new product table needed.</div></div>
+                    <div class="plan-line"><div class="bullet">★</div><div><b>Build</b> intermediate mart <code>mart_product_yoy</code> joining orders × dim_product on aligned fiscal periods.</div></div>
+                    <div class="plan-line"><div class="bullet">★</div><div><b>Build</b> final mart <code>sku_rationalization</code> filtered to <i>margin_gain_yoy &gt; 0 AND revenue_change_yoy &lt; 0</i>.</div></div>
+                    <p style="margin: 10px 0 0; font-size: 12.5px; color: var(--ink-2);"><b>Estimated runtime:</b> ~2 min · <b>Estimated rows:</b> ~340 product lines · <b>Refresh:</b> daily</p>
+
+                    <!-- Reconciliation add-on toggle -->
+                    <div class="recon-toggle">
+                      <label class="recon-toggle-label">
+                        <input type="checkbox" id="reconToggle" onchange="setReconciliation(this.checked)">
+                        <span class="recon-toggle-switch"></span>
+                        <div class="recon-toggle-text">
+                          <div class="recon-toggle-title">Enable reconciliation <span class="recon-toggle-badge">add-on</span></div>
+                          <div class="recon-toggle-desc">Route this pipeline's outputs through the Reconciliation Engine — proof trees, rule validation, exception handling, audit trail. Recommended for facts that need to be defensible.</div>
+                        </div>
+                      </label>
+                    </div>
+                  </div>
+                  <div class="sc-actions">
+                    <button class="btn sm" onclick="setPanel('plan')">Open in Plan tab</button>
+                    <button class="btn sm">Adjust</button>
+                    <div class="gap"></div>
+                    <button class="btn cta sm">Accept plan</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stage: connections — defer-up (low confidence triggers a pause) -->
+            <div class="msg agent" data-stage="connections">
+              <div class="ava">A</div>
+              <div class="bubble">
+                <p>One thing before deploy.</p>
+                <div class="defer">
+                  <div class="defer-icon">!</div>
+                  <div class="defer-body">
+                    <div class="defer-title">I'm 70% confident on the freight cost feed.</div>
+                    <div class="defer-text">It's a separate file feed I haven't seen in this project before. Two of three connections are ready. I can ship now to dev with the two ready sources, or pause and pull Devon in to confirm freight. Your call.</div>
+                    <div class="defer-actions">
+                      <button class="btn sm">Loop in Devon</button>
+                      <button class="btn cta sm">Ship to dev now</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stage: deploy — agent issues the deploy proposal as a card in conversation -->
+            <div class="msg agent" data-stage="deploy">
+              <div class="ava">A</div>
+              <div class="bubble">
+                <p>Ready when you are.</p>
+                <div class="deploy-card">
+                  <div class="dc-head">
+                    <div class="dc-icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                    </div>
+                    Deploy proposal
+                  </div>
+                  <div class="dc-body">
+                    <p class="dc-summary">4 jobs to deploy · ~2 min runtime · daily refresh at 04:00 ET</p>
+                    <div class="dc-meta">
+                      job_extend_dim_product · dw_table_extension<br>
+                      job_build_mart_product_yoy · intermediate_mart<br>
+                      job_build_sku_rationalization · final_mart<br>
+                      job_emit_summary_html · summary_artifact
+                    </div>
+                  </div>
+                  <div class="dc-actions">
+                    <button class="btn">Review JSON</button>
+                    <button class="btn">Deploy to dev</button>
+                    <span style="flex:1"></span>
+                    <button class="btn cta">Deploy to prod</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- ============= ANALYST conversation ============= -->
+          <div class="conv-inner persona-only analyst" id="conv-analyst" style="display:none;">
+
+            <div class="msg user" data-stage="question">
+              <div class="ava">DP</div>
+              <div class="bubble">need a daily mart of product-line yoy: margin gain &amp; revenue loss. extend dim_product if possible.</div>
+            </div>
+
+            <div class="msg agent" data-stage="question">
+              <div class="ava">A</div>
+              <div class="bubble">
+                <p class="restate">Daily mart, product line grain, YoY margin gain ∩ revenue loss. Extending <em>dim_product</em>.</p>
+                <p>Inferring from your last 3 projects <a class="cite" title="prj_771ab3, prj_5ce29c, prj_3a01b6">cat:prior</a>:</p>
+                <p style="font-family: var(--f-mono); font-size: 12.5px; line-height: 1.7;">
+                · period = fiscal_year_aligned · currency = USD-normalized<br>
+                · gross_margin_pct = finance/v3 (freight included, your default)<br>
+                · cadence = daily · cluster on product_line_id<br>
+                · partition by fy
+                </p>
+                <p>Confirm or override?</p>
+              </div>
+            </div>
+
+            <div class="msg user" data-stage="discovery">
+              <div class="ava">DP</div>
+              <div class="bubble">confirm.</div>
+            </div>
+
+            <div class="msg agent" data-stage="plan">
+              <div class="ava">A</div>
+              <div class="bubble">
+                <div class="sc">
+                  <div class="sc-head">
+                    <div class="sc-icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                    </div>
+                    Plan · expanded
+                  </div>
+                  <div class="sc-body">
+                    <div class="lineage-mini">
+                      <span class="lin-node src">orders</span>
+                      <span class="lin-node src">products_master</span>
+                      <span class="lin-arr">→</span>
+                      <span class="lin-node ext">dim_product +2 cols</span>
+                      <span class="lin-arr">→</span>
+                      <span class="lin-node mart">mart_product_yoy</span>
+                      <span class="lin-arr">→</span>
+                      <span class="lin-node final">sku_rationalization</span>
+                    </div>
+                    <div class="ddl"><span class="cm">-- diff against existing dim_product (3 reports verified, additive)</span>
+ALTER TABLE <span class="ty">dim_product</span> <span class="add">ADD COLUMN margin_gain_yoy NUMERIC(8,4)</span>;
+ALTER TABLE <span class="ty">dim_product</span> <span class="add">ADD COLUMN revenue_change_yoy NUMERIC(14,2)</span>;</div>
+                    <p style="margin: 6px 0 0; font-size: 12.5px;"><b>Cost:</b> ~$4.20/mo at daily. <b>Latency p95:</b> ~110s. Hourly ~$28/mo with no business gain — orders settles overnight.</p>
+
+                    <!-- Reconciliation add-on toggle (analyst) -->
+                    <div class="recon-toggle">
+                      <label class="recon-toggle-label">
+                        <input type="checkbox" onchange="setReconciliation(this.checked)">
+                        <span class="recon-toggle-switch"></span>
+                        <div class="recon-toggle-text">
+                          <div class="recon-toggle-title">Enable reconciliation <span class="recon-toggle-badge">add-on</span></div>
+                          <div class="recon-toggle-desc">Route outputs through the Reconciliation Engine · proof trees · rule validation · audit-defensible facts. Adds ~$2/mo at this volume. Recommended for marts the finance team or auditors will rely on.</div>
+                        </div>
+                      </label>
+                    </div>
+                  </div>
+                  <div class="sc-actions">
+                    <button class="btn sm" onclick="setPanel('plan')">Open in Plan tab</button>
+                    <button class="btn sm">Scan downstream impact</button>
+                    <div class="gap"></div>
+                    <button class="btn cta sm">Deploy to dev</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="msg agent" data-stage="deploy">
+              <div class="ava">A</div>
+              <div class="bubble">
+                <p>One blocker.</p>
+                <div class="defer">
+                  <div class="defer-icon">!</div>
+                  <div class="defer-body">
+                    <div class="defer-title">freight_feed credential expires in 6 days.</div>
+                    <div class="defer-text">Vault path <code style="font-family:var(--f-mono);background:var(--bg);padding:1px 4px;border-radius:3px;">prod/3pl/freight</code>. Daily refresh would survive 6 runs then fail. Rotate now or set up auto-rotation.</div>
+                    <div class="defer-actions">
+                      <button class="btn sm">Set up auto-rotation</button>
+                      <button class="btn cta sm">Rotate now</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- Composer -->
+        <div class="composer">
+          <div class="composer-inner">
+            <div class="composer-box">
+              <textarea id="dockInput" rows="1" placeholder="Reply, refine, or ask about a stage…"></textarea>
+              <div class="composer-icons">
+                <button title="Attach file" aria-label="Attach">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
+                </button>
+                <button title="Voice" aria-label="Voice">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+                </button>
+                <button class="send" title="Send" aria-label="Send">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                </button>
+              </div>
+            </div>
+            <div class="composer-meta">
+              <span><span class="kbd">⏎</span> send · <span class="kbd">⇧⏎</span> newline · <span class="kbd">⌘K</span> jump to artifact</span>
+              <span>Project memory <span class="pill ok" style="padding:2px 6px; font-size:10.5px;"><span class="dot"></span>on</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Artifact rail — 3 tabs only -->
+      <aside class="art-pane">
+
+        <div class="art-tabs">
+          <button class="art-tab" data-panel="context" onclick="setPanel('context', true)">
+            <div class="art-tab-name"><span class="art-tab-state ready"></span>Context</div>
+            <div class="art-tab-sub">question · 4 facts · 3 metrics</div>
+          </button>
+          <button class="art-tab on" data-panel="plan" onclick="setPanel('plan', true)">
+            <div class="art-tab-name"><span class="art-tab-state progress"></span>Data Pipeline</div>
+            <div class="art-tab-sub">Source · DW · DM</div>
+          </button>
+          <button class="art-tab" data-panel="output" onclick="setPanel('output', true)">
+            <div class="art-tab-name"><span class="art-tab-state"></span>Spark Workflow</div>
+            <div class="art-tab-sub">JSON Payload</div>
+          </button>
+        </div>
+
+        <div class="art-content">
+
+          <!-- Context panel: question + Q&A + metrics -->
+          <div class="panel" id="panel-context">
+            <h3>Context</h3>
+            <p class="ctx-intro">A plain-English view of the data this project will produce — what it answers, where it comes from, and how you can slice it.</p>
+
+            <!-- 1. Business Question — Maya's actual ask from this project's conversation -->
+            <div class="ctx-business">
+              <div class="ctx-icon">💡</div>
+              <div>
+                <div class="ctx-label">Business Question</div>
+                <p>Maya needs the "more profitable but smaller" set for her QBR Tuesday — product lines where gross margin grew year-over-year but revenue fell. The answer drives a SKU rationalization argument: which lines to double down on, sunset, or revisit pricing on.</p>
+              </div>
+            </div>
+
+            <!-- 2. Data Sources — the three actual feeds from the plan -->
+            <div class="ctx-block sources">
+              <div class="ctx-block-head"><span class="e">📁</span> Where Does the Data Come From?</div>
+              <div class="ctx-sources-grid">
+                <div class="ctx-source-card primary">
+                  <div class="ctx-source-head">
+                    <div class="ctx-source-logo">OR</div>
+                    <div>
+                      <div class="ctx-source-name">Order History</div>
+                      <div class="ctx-source-type">Relational order system</div>
+                    </div>
+                    <span class="ctx-primary-badge">Primary</span>
+                  </div>
+                  <ul class="ctx-source-items">
+                    <li><span class="e">💰</span> Revenue per order, quantities, currency</li>
+                    <li><span class="e">📅</span> Close dates for period attribution</li>
+                    <li><span class="e">↩️</span> Returns netted out of revenue</li>
+                  </ul>
+                </div>
+                <div class="ctx-source-card">
+                  <div class="ctx-source-head">
+                    <div class="ctx-source-logo" style="background:#0ea5e9;">PM</div>
+                    <div>
+                      <div class="ctx-source-name">Product Master</div>
+                      <div class="ctx-source-type">ERP product catalog (live sync)</div>
+                    </div>
+                  </div>
+                  <ul class="ctx-source-items">
+                    <li><span class="e">📦</span> Product line and category classification</li>
+                    <li><span class="e">💵</span> Standard cost per unit</li>
+                    <li><span class="e">🟢</span> Lifecycle status (active vs. discontinued)</li>
+                  </ul>
+                </div>
+                <div class="ctx-source-card">
+                  <div class="ctx-source-head">
+                    <div class="ctx-source-logo" style="background:#d97706;">FF</div>
+                    <div>
+                      <div class="ctx-source-name">Freight Cost Feed</div>
+                      <div class="ctx-source-type">3PL provider · S3 drop</div>
+                    </div>
+                    <span class="ctx-primary-badge" style="background:#d97706;">Pending cred</span>
+                  </div>
+                  <ul class="ctx-source-items">
+                    <li><span class="e">🚚</span> Freight cost per shipment</li>
+                    <li><span class="e">📐</span> Allocation back to product lines</li>
+                    <li><span class="e">⚠️</span> Counts inside margin per Finance's definition</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. What Can You Analyze — derived from product-line grain + the two YoY measures -->
+            <div class="ctx-block analyze">
+              <div class="ctx-block-head"><span class="e">🔍</span> What Can You Analyze?</div>
+              <div class="ctx-analyze-grid">
+                <div class="ctx-analyze-card">
+                  <div class="ctx-analyze-circle">📦</div>
+                  <div class="ctx-analyze-name">By Product Line</div>
+                  <div class="ctx-analyze-q">Which of the 412 lines moved the most YoY?</div>
+                </div>
+                <div class="ctx-analyze-card">
+                  <div class="ctx-analyze-circle">📅</div>
+                  <div class="ctx-analyze-name">By Fiscal Year</div>
+                  <div class="ctx-analyze-q">How does FY25 compare to FY24?</div>
+                </div>
+                <div class="ctx-analyze-card">
+                  <div class="ctx-analyze-circle">📈</div>
+                  <div class="ctx-analyze-name">By Margin Direction</div>
+                  <div class="ctx-analyze-q">Which lines gained margin, which lost it?</div>
+                </div>
+                <div class="ctx-analyze-card">
+                  <div class="ctx-analyze-circle">💵</div>
+                  <div class="ctx-analyze-name">By Revenue Direction</div>
+                  <div class="ctx-analyze-q">Which lines grew revenue, which shrank?</div>
+                </div>
+                <div class="ctx-analyze-card" style="grid-column: span 2;">
+                  <div class="ctx-analyze-circle">🎯</div>
+                  <div class="ctx-analyze-name">By Movement Quadrant</div>
+                  <div class="ctx-analyze-q">Profitable-but-smaller · Growing · Eroding · Underperforming — where does each product land?</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4. Key Metrics — the three from this plan: 2 new + 1 reused -->
+            <div class="ctx-block metrics">
+              <div class="ctx-block-head"><span class="e">📈</span> Key Metrics Available</div>
+
+              <div class="ctx-metric-card">
+                <div class="ctx-metric-head">
+                  <span class="ctx-metric-icon">📈</span>
+                  <span class="ctx-metric-name">Margin Gain YoY <span class="ctx-tag-new">NEW</span></span>
+                </div>
+                <div class="ctx-metric-desc">How much more profitable a product line became this fiscal year vs. last. Measured in percentage points (this year's margin minus last year's).</div>
+                <div class="ctx-metric-example">
+                  <b>Example:</b> A line at 12% margin last year and 18% this year → <b>+6 percentage-point gain</b>. Anything &gt; 0 means more profitable; the bigger the number, the bigger the improvement.
+                </div>
+              </div>
+
+              <div class="ctx-metric-card">
+                <div class="ctx-metric-head">
+                  <span class="ctx-metric-icon">📉</span>
+                  <span class="ctx-metric-name">Revenue Change YoY <span class="ctx-tag-new">NEW</span></span>
+                </div>
+                <div class="ctx-metric-desc">Whether a product line's total revenue grew or shrank versus the same fiscal year prior. Reported in dollars (already USD-normalized).</div>
+                <div class="ctx-metric-example">
+                  <b>Example:</b> A line that did $4.2M last year and $3.1M this year → <b>-$1.1M (-26%)</b>. Negative + a positive Margin Gain = "profitable-but-smaller."
+                </div>
+              </div>
+
+              <div class="ctx-metric-card">
+                <div class="ctx-metric-head">
+                  <span class="ctx-metric-icon">💰</span>
+                  <span class="ctx-metric-name">Gross Margin % <span class="ctx-tag-reused">REUSED · FINANCE</span></span>
+                </div>
+                <div class="ctx-metric-desc">The fraction of each revenue dollar that remains after product cost and freight. Comes straight from the Finance team's definition (v3), so this number matches Finance's own dashboards.</div>
+                <div class="ctx-metric-example">
+                  <b>Example:</b> $1M revenue · $300K cost · $50K freight → <b>65% gross margin</b>. Freight <em>is</em> included — same as Finance.
+                </div>
+              </div>
+            </div>
+
+            <!-- 5. Slice & Dice — anchored to the actual grain and what's available -->
+            <div class="ctx-block slice">
+              <div class="ctx-block-head"><span class="e">🎛️</span> How Can You Slice the Data?</div>
+              <div class="ctx-slice-grid">
+                <div class="ctx-slice-card">
+                  <div class="ctx-slice-head"><span>📦</span> Product</div>
+                  <div class="ctx-slice-pills">
+                    <span class="ctx-slice-pill">Product Line</span>
+                    <span class="ctx-slice-pill">Category</span>
+                    <span class="ctx-slice-pill">Lifecycle Status</span>
+                  </div>
+                </div>
+                <div class="ctx-slice-card">
+                  <div class="ctx-slice-head"><span>📅</span> Time</div>
+                  <div class="ctx-slice-pills">
+                    <span class="ctx-slice-pill">Fiscal Year</span>
+                    <span class="ctx-slice-pill">FY25 vs FY24</span>
+                    <span class="ctx-slice-pill">YTD</span>
+                  </div>
+                </div>
+                <div class="ctx-slice-card">
+                  <div class="ctx-slice-head"><span>🎯</span> Movement</div>
+                  <div class="ctx-slice-pills">
+                    <span class="ctx-slice-pill">Margin Direction</span>
+                    <span class="ctx-slice-pill">Revenue Direction</span>
+                    <span class="ctx-slice-pill">Quadrant</span>
+                  </div>
+                </div>
+                <div class="ctx-slice-card">
+                  <div class="ctx-slice-head"><span>💵</span> Magnitude</div>
+                  <div class="ctx-slice-pills">
+                    <span class="ctx-slice-pill">Revenue Tier</span>
+                    <span class="ctx-slice-pill">Margin Tier</span>
+                    <span class="ctx-slice-pill">Top N</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 6. Sample Questions — specific to this dataset -->
+            <div class="ctx-block questions">
+              <div class="ctx-block-head"><span class="e">❓</span> Sample Questions You Can Answer</div>
+              <div class="ctx-question-grid">
+                <div class="ctx-question-card"><span class="ctx-question-emoji">💡</span><span class="ctx-question-text">Which product lines grew margin in FY25 but lost revenue?</span></div>
+                <div class="ctx-question-card"><span class="ctx-question-emoji">📊</span><span class="ctx-question-text">How many of our 412 lines fall in the profitable-but-smaller quadrant?</span></div>
+                <div class="ctx-question-card"><span class="ctx-question-emoji">🏆</span><span class="ctx-question-text">Top 10 lines by margin gain — what should we double down on?</span></div>
+                <div class="ctx-question-card"><span class="ctx-question-emoji">📉</span><span class="ctx-question-text">Which lines lost the most revenue this year despite improving profitability?</span></div>
+                <div class="ctx-question-card"><span class="ctx-question-emoji">💵</span><span class="ctx-question-text">What's the total revenue at risk in this set?</span></div>
+                <div class="ctx-question-card"><span class="ctx-question-emoji">🏷️</span><span class="ctx-question-text">Is the pattern concentrated in one category or spread across many?</span></div>
+                <div class="ctx-question-card"><span class="ctx-question-emoji">🔧</span><span class="ctx-question-text">Are the margin gains coming from cost reduction or price increases?</span></div>
+                <div class="ctx-question-card"><span class="ctx-question-emoji">📅</span><span class="ctx-question-text">How does FY25's "profitable-but-smaller" set compare to FY24's?</span></div>
+              </div>
+            </div>
+
+            <!-- 7. Data Scope — matches the plan + Maya's discovery answers -->
+            <div class="ctx-block scope">
+              <div class="ctx-block-head"><span class="e">📋</span> Data Scope &amp; Filters</div>
+              <ul class="ctx-scope-list">
+                <li><span class="ctx-scope-icon">⏱️</span><div><span class="ctx-scope-label">Time Range:</span>FY25 versus FY24 (fiscal-year aligned, Maya's choice over calendar)</div></li>
+                <li><span class="ctx-scope-icon">🔍</span><div><span class="ctx-scope-label">Key Filters:</span>Active product lines only (discontinued excluded — they distort the signal) · Returns netted out · USD-normalized for multi-currency · Freight included in margin (per Finance v3)</div></li>
+                <li><span class="ctx-scope-icon">📊</span><div><span class="ctx-scope-label">Grain:</span>One row per product line per fiscal year · ~340 lines in the final mart, filtered from 412 total</div></li>
+              </ul>
+            </div>
+
+            <!-- 8. Footer -->
+            <div class="ctx-footer-row">
+              <div><b>Data sources:</b> Order History · Product Master · Freight Feed</div>
+              <div><b>Refresh:</b> Daily · 04:00 ET</div>
+            </div>
+          </div>
+
+          <!-- Plan panel: lineage + DDL + connections + schedule -->
+          <div class="panel on" id="panel-plan">
+            <h3>Data Pipeline Plan</h3>
+            <p>Lineage is generated from the conversation. Click any node to jump to its Spark configuration.</p>
+
+            <h4>Lineage <span class="anchor-jump">interactive</span></h4>
+            <div class="lineage-full">
+              <svg viewBox="0 0 420 240" style="width:100%; height:auto; display:block;">
+                <g class="lin-rect" data-target="ddl-orders" onclick="flashDDL('ddl-orders')">
+                  <rect x="6"  y="14"  width="92" height="38" rx="8" fill="#F1F4F8" stroke="#DBE1EA"/>
+                  <text x="52" y="38" font-family="JetBrains Mono" font-size="11" fill="#475569" text-anchor="middle">orders</text>
+                </g>
+                <g class="lin-rect" data-target="ddl-products-master" onclick="flashDDL('ddl-products-master')">
+                  <rect x="6"  y="100" width="92" height="38" rx="8" fill="#F1F4F8" stroke="#DBE1EA"/>
+                  <text x="52" y="124" font-family="JetBrains Mono" font-size="11" fill="#475569" text-anchor="middle">products_master</text>
+                </g>
+                <g class="lin-rect">
+                  <rect x="6"  y="186" width="92" height="38" rx="8" fill="#F1F4F8" stroke="#DBE1EA" stroke-dasharray="3 3"/>
+                  <text x="52" y="206" font-family="JetBrains Mono" font-size="10" fill="#475569" text-anchor="middle">freight_feed</text>
+                  <text x="52" y="218" font-family="Inter" font-size="9" fill="#B45309" text-anchor="middle">awaiting cred</text>
+                </g>
+
+                <g class="lin-rect" data-target="ddl-dim-product" onclick="flashDDL('ddl-dim-product')">
+                  <rect x="138" y="65"  width="120" height="50" rx="8" fill="#FAF4DD" stroke="#ECE0AB" stroke-dasharray="4 3"/>
+                  <text x="198" y="85" font-family="JetBrains Mono" font-size="11" fill="#A16207" text-anchor="middle">dim_product</text>
+                  <text x="198" y="102" font-family="Inter" font-size="10" fill="#A16207" text-anchor="middle">+ 2 columns</text>
+                </g>
+
+                <g class="lin-rect" data-target="ddl-mart" onclick="flashDDL('ddl-mart')">
+                  <rect x="138" y="140" width="120" height="44" rx="8" fill="#FAF9F5" stroke="#A8A29E"/>
+                  <text x="198" y="160" font-family="JetBrains Mono" font-size="11" fill="#1C1917" text-anchor="middle">mart_product_yoy</text>
+                  <text x="198" y="174" font-family="Inter" font-size="10" fill="#57534E" text-anchor="middle">intermediate</text>
+                </g>
+
+                <g class="lin-rect" data-target="ddl-final" onclick="flashDDL('ddl-final')">
+                  <rect x="296" y="100" width="118" height="50" rx="8" fill="#1C1917" stroke="#1C1917"/>
+                  <text x="355" y="121" font-family="JetBrains Mono" font-size="11" fill="#FAF9F5" text-anchor="middle">sku_</text>
+                  <text x="355" y="135" font-family="JetBrains Mono" font-size="11" fill="#FAF9F5" text-anchor="middle">rationalization</text>
+                  <text x="355" y="148" font-family="Inter" font-size="9" fill="#A8A29E" text-anchor="middle">final mart</text>
+                </g>
+
+                <g stroke="#A8A29E" stroke-width="1.2" fill="none" stroke-dasharray="3 3">
+                  <path d="M 100 33 C 120 33, 130 70, 138 90"/>
+                  <path d="M 100 119 C 120 119, 130 100, 138 90"/>
+                  <path d="M 100 205 C 120 205, 130 175, 138 162"/>
+                  <path d="M 198 115 L 198 140"/>
+                  <path d="M 258 90 C 280 90, 290 110, 296 122"/>
+                  <path d="M 258 162 C 280 162, 290 140, 296 128"/>
+                </g>
+              </svg>
+              <div class="lin-help">click a node → DDL highlights below</div>
+            </div>
+
+            <h4>DDL · existing-table extension <span class="anchor-jump" id="anchor-ext">preferred</span></h4>
+            <pre class="ddl" id="ddl-dim-product"><span class="cm">-- backward-compatible · 3 downstream reports verified</span>
+<span class="kw">ALTER TABLE</span> <span class="ty">dim_product</span>
+  <span class="add">ADD COLUMN margin_gain_yoy NUMERIC(8,4)</span>;
+
+<span class="kw">ALTER TABLE</span> <span class="ty">dim_product</span>
+  <span class="add">ADD COLUMN revenue_change_yoy NUMERIC(14,2)</span>;</pre>
+
+            <h4>DDL · new marts</h4>
+            <pre class="ddl" id="ddl-mart"><span class="kw">CREATE TABLE</span> <span class="ty">mart_product_yoy</span> (
+  product_line_id  <span class="ty">VARCHAR(64)</span>,
+  fy               <span class="ty">VARCHAR(8)</span>,
+  revenue_usd      <span class="ty">NUMERIC(14,2)</span>,
+  gross_margin_pct <span class="ty">NUMERIC(8,4)</span>
+)
+<span class="cm">-- partition: fy · cluster: product_line_id</span>;</pre>
+
+            <pre class="ddl" id="ddl-final"><span class="kw">CREATE VIEW</span> <span class="ty">sku_rationalization</span> <span class="kw">AS</span>
+  <span class="kw">SELECT</span> *
+  <span class="kw">FROM</span> <span class="ty">mart_product_yoy</span>
+  <span class="kw">WHERE</span> margin_gain_yoy &gt; 0
+    <span class="kw">AND</span> revenue_change_yoy &lt; 0;</pre>
+
+            <h4>Connections</h4>
+            <div class="conn-row">
+              <div class="conn-icon" style="background: var(--ok-bg); color: var(--ok);">PG</div>
+              <div class="conn-info">
+                <div class="conn-name">Postgres · orders</div>
+                <div class="conn-sub">prod/postgres/orders · rotated 14d ago</div>
+              </div>
+              <span class="pill ok"><span class="dot"></span>ready</span>
+            </div>
+            <div class="conn-row">
+              <div class="conn-icon" style="background: var(--ok-bg); color: var(--ok);">PM</div>
+              <div class="conn-info">
+                <div class="conn-name">Products master · CDC</div>
+                <div class="conn-sub">prod/erp/products_master</div>
+              </div>
+              <span class="pill ok"><span class="dot"></span>ready</span>
+            </div>
+            <div class="conn-row" style="background: var(--warn-bg); border-color: var(--warn-line);">
+              <div class="conn-icon" style="background: var(--warn); color:#fff;">FF</div>
+              <div class="conn-info">
+                <div class="conn-name">Freight cost feed · S3</div>
+                <div class="conn-sub">prod/3pl/freight · <b>awaiting credentials</b></div>
+              </div>
+              <button class="btn cta sm">Configure</button>
+            </div>
+
+            <h4>Schedule</h4>
+            <div class="card">
+              <div class="twocol">
+                <div class="field" style="margin-bottom:0;">
+                  <label>Cadence</label>
+                  <select><option>Daily · 04:00 ET</option><option>Hourly</option><option>Event-driven</option><option>Weekly</option></select>
+                </div>
+                <div class="field" style="margin-bottom:0;">
+                  <label>Cron</label>
+                  <input value="0 4 * * *" />
+                </div>
+              </div>
+            </div>
+            <div class="card" style="background: var(--info-bg); border-color: var(--info-line);">
+              <p style="color: var(--info);"><b>Cost projection.</b> Daily ~$4.20/mo. Hourly ~$28/mo with no business gain — orders settles overnight.</p>
+            </div>
+          </div>
+
+          <!-- Output panel: JSON live + summary preview -->
+          <div class="panel" id="panel-output">
+            <h3>Spark Workflow</h3>
+            <p>The live tool-call payload — same surface a calling agent would POST to submit to the Spark cluster.</p>
+
+            <h4>Live payload <span class="anchor-jump">POST /v1/spark/submit</span></h4>
+            <div class="json-tip"><b>Always live.</b> Reflects the current conversation state. Edits to plan, schedule, or connections update this immediately.</div>
+
+            <!-- JSON actions: copy + download -->
+            <div class="json-actions">
+              <button class="btn sm" onclick="copyJsonPayload(event)" id="copyJsonBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                <span>Copy</span>
+              </button>
+              <button class="btn sm" onclick="downloadJsonPayload()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                <span>Download</span>
+              </button>
+              <span class="json-actions-meta" id="copyJsonMeta">.json · ~1.2 KB</span>
+            </div>
+
+            <pre class="json-pre" id="livePayloadJson">{
+  <span class="k">"workflow_id"</span>: <span class="s">"wf_spark_revenue_yoy"</span>,
+  <span class="k">"engine"</span>: <span class="s">"apache_spark_3.4"</span>,
+  <span class="k">"jobs"</span>: [
+    {
+      <span class="k">"id"</span>: <span class="s">"job_source_ingest"</span>,
+      <span class="k">"layer"</span>: <span class="s">"source"</span>,
+      <span class="k">"source"</span>: <span class="s">"orders_system"</span>,
+      <span class="k">"spark_config"</span>: { <span class="k">"spark.executor.memory"</span>: <span class="s">"4g"</span> }
+    },
+    {
+      <span class="k">"id"</span>: <span class="s">"job_dw_integration"</span>,
+      <span class="k">"layer"</span>: <span class="s">"dw"</span>,
+      <span class="k">"depends_on"</span>: [<span class="s">"job_source_ingest"</span>],
+      <span class="k">"transform"</span>: <span class="s">"dw_transform.py"</span>
+    },
+    {
+      <span class="k">"id"</span>: <span class="s">"job_dm_aggregation"</span>,
+      <span class="k">"layer"</span>: <span class="s">"dm"</span>,
+      <span class="k">"depends_on"</span>: [<span class="s">"job_dw_integration"</span>],
+      <span class="k">"sql_ref"</span>: <span class="s">"dm_aggregation.sql"</span>
+    }
+  ],
+  <span class="k">"schedule"</span>: { <span class="k">"cron"</span>: <span class="s">"0 4 * * *"</span> }
+}</pre>
+
+            <h4>Summary spec preview</h4>
+            <div class="pending-block">Generated at deploy. Will include: question, plain-English answer, sample rows, glossary of metrics with sources, and "other ways to slice this."</div>
+
+            <h4>Run history</h4>
+            <div class="pending-block">No runs yet · pre-deploy</div>
+          </div>
+
+        </div>
+      </aside>
+
+    </div>
+
+  </main>
+</div>
+
+<!-- =====================================================
+     Dev console — calling-agent surface (separate from personas)
+     ===================================================== -->
+<div class="devcon-overlay" onclick="setDevcon(false)"></div>
+<aside class="devcon" aria-hidden="true">
+  <div class="devcon-head">
+    <div style="flex:1; min-width:0;">
+      <div class="title">Dev console</div>
+      <div class="sub">prj_8f2c9a · driven by execera/ceo-agent@hightower</div>
+    </div>
+    <button class="btn ghost icon" title="Close" onclick="setDevcon(false)" aria-label="Close">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+    </button>
+  </div>
+  <div class="devcon-body">
+
+    <div class="devcon-banner">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+      <div>The same eight-stage state machine, driven by an external agent via API. No UI rendering on the calling side. The artifact rail above shows the same project state — this view shows the transitions that produced it.</div>
+    </div>
+
+    <h4 style="font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-2); margin: 0 0 10px;">State-machine sequence</h4>
+
+    <div class="seq">
+      <div class="seq-col-head">Calling agent</div>
+      <div class="seq-col-head mid">Pipeline Builder</div>
+      <div class="seq-col-head">State</div>
+
+      <div class="seq-row">
+        <div class="seq-stage"><span class="num">stage 1</span>Question</div>
+        <div class="seq-arrows">
+          <div class="seq-tick req"><span class="arr">→</span><span><code>POST /v1/projects</code> · intent + rai_scope</span></div>
+          <div class="seq-tick res"><span class="arr">←</span><span>201 · prj_8f2c9a · stage=discovery</span></div>
+        </div>
+        <div class="seq-state"><span>created</span><span style="color:var(--ink-3);">+184ms</span></div>
+      </div>
+
+      <div class="seq-row">
+        <div class="seq-stage"><span class="num">stage 2</span>Discovery</div>
+        <div class="seq-arrows">
+          <div class="seq-tick req"><span class="arr">→</span><span><code>GET /clarifications</code></span></div>
+          <div class="seq-tick res"><span class="arr">←</span><span>3 questions</span></div>
+          <div class="seq-tick req"><span class="arr">→</span><span><code>POST /answers</code> · 3 answered from caller memory</span></div>
+          <div class="seq-tick res"><span class="arr">←</span><span>200 · stage=metrics</span></div>
+        </div>
+        <div class="seq-state"><span>4 facts</span><span style="color:var(--ink-3);">+312ms</span></div>
+      </div>
+
+      <div class="seq-row">
+        <div class="seq-stage"><span class="num">stage 3</span>Metrics</div>
+        <div class="seq-arrows">
+          <div class="seq-tick req"><span class="arr">→</span><span><code>GET /metrics/proposal</code></span></div>
+          <div class="seq-tick res"><span class="arr">←</span><span>2 reuse + 1 new · confidence 0.94</span></div>
+          <div class="seq-tick req"><span class="arr">→</span><span><code>POST /metrics/accept</code></span></div>
+        </div>
+        <div class="seq-state"><span>accepted</span><span style="color:var(--ink-3);">+201ms</span></div>
+      </div>
+
+      <div class="seq-row">
+        <div class="seq-stage"><span class="num">stage 4</span>Plan</div>
+        <div class="seq-arrows">
+          <div class="seq-tick req"><span class="arr">→</span><span><code>GET /plan</code></span></div>
+          <div class="seq-tick res"><span class="arr">←</span><span>4 jobs · confidence 0.91 · 0 defer_up</span></div>
+        </div>
+        <div class="seq-state"><span>ready</span><span style="color:var(--ink-3);">+318ms</span></div>
+      </div>
+
+      <div class="seq-row">
+        <div class="seq-stage"><span class="num">stage 5</span>Connections</div>
+        <div class="seq-arrows">
+          <div class="seq-tick req"><span class="arr">→</span><span><code>POST /connections</code> · pre-vaulted</span></div>
+          <div class="seq-tick res"><span class="arr">←</span><span style="color:var(--warn);">needs_human · freight_feed missing</span></div>
+        </div>
+        <div class="seq-state" style="color: var(--warn);"><span>halted</span><span style="color:var(--ink-3);">+96ms</span></div>
+      </div>
+    </div>
+
+    <h4 style="font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-2); margin: 18px 0 10px;">Last response payload</h4>
+    <div class="devcon-payload">
+      <div class="label">200 · GET /v1/projects/prj_8f2c9a/plan</div>
+      <pre>{
+  <span class="k">"plan"</span>: {
+    <span class="k">"extensions"</span>: [{<span class="k">"table"</span>:<span class="s">"dim_product"</span>, <span class="k">"add_columns"</span>:[<span class="s">"margin_gain_yoy"</span>,<span class="s">"revenue_change_yoy"</span>]}],
+    <span class="k">"intermediate_marts"</span>: [<span class="s">"mart_product_yoy"</span>],
+    <span class="k">"final_mart"</span>: <span class="s">"sku_rationalization"</span>,
+    <span class="k">"jobs"</span>: <span class="n">4</span>,
+    <span class="k">"est_runtime_seconds"</span>: <span class="n">120</span>,
+    <span class="k">"confidence"</span>: <span class="n">0.91</span>
+  },
+  <span class="k">"defer_up"</span>: [],
+  <span class="k">"sources"</span>: [<span class="s">"metric_catalog/finance/v3"</span>, <span class="s">"prior_project:prj_771ab3"</span>]
+}</pre>
+    </div>
+
+  </div>
+</aside>
+
+<style>
+  /* persona show/hide */
+  body[data-persona="business"] #conv-business { display: flex; }
+  body[data-persona="business"] #conv-analyst  { display: none; }
+  body[data-persona="analyst"]  #conv-business { display: none; }
+  body[data-persona="analyst"]  #conv-analyst  { display: flex; }
+</style>
+
+<script>
+  // ---------- mode (empty / populated) ----------
+  function setMode(m) {
+    document.body.dataset.mode = m;
+  }
+
+  // ---------- persona (demo control) ----------
+  function setPersona(p) {
+    document.body.dataset.persona = p;
+    if (p === 'business') {
+      document.getElementById('proj-name').textContent = '2026-q3-sku-rationalization';
+    } else {
+      document.getElementById('proj-name').textContent = '2026-q3-sku-rationalization (devon)';
+    }
+    // re-bind the observer to the now-visible conversation
+    setTimeout(setupObserver, 30);
+  }
+
+  // ---------- artifact panel + scroll coupling ----------
+  const stageToTab = {
+    'question':    'context',
+    'discovery':   'context',
+    'metrics':     'context',
+    'plan':        'plan',
+    'connections': 'plan',
+    'schedule':    'plan',
+    'deploy':      'output',
+    'summary':     'output'
+  };
+
+  let suppressObs = false;
+
+  function setPanel(p, fromClick) {
+    document.querySelectorAll('.art-tab').forEach(t => t.classList.toggle('on', t.dataset.panel === p));
+    document.querySelectorAll('.panel').forEach(panel => panel.classList.toggle('on', panel.id === 'panel-' + p));
+    // Scroll the artifact-rail panel back to top when switching tabs
+    const content = document.querySelector('.art-content');
+    if (content) content.scrollTop = 0;
+    // Note: previous build auto-scrolled the conversation pane on tab click.
+    // That made the UI feel like "the whole screen changed." Removed — tabs now
+    // only swap the artifact panel; the user controls the conversation independently.
+  }
+
+  // IntersectionObserver: as conversation scrolls, active tab follows
+  let observer = null;
+  function setupObserver() {
+    if (observer) observer.disconnect();
+    const root = document.getElementById('convScroll');
+    if (!root) return;
+    observer = new IntersectionObserver((entries) => {
+      if (suppressObs) return;
+      const visible = entries
+        .filter(e => e.isIntersecting)
+        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+      if (visible.length === 0) return;
+      const stage = visible[0].target.dataset.stage;
+      const tab = stageToTab[stage];
+      if (tab) setPanel(tab, false);
+    }, { root, rootMargin: '-25% 0px -55% 0px', threshold: 0 });
+    const inner = document.body.dataset.persona === 'business'
+      ? document.getElementById('conv-business')
+      : document.getElementById('conv-analyst');
+    inner.querySelectorAll('.msg[data-stage]').forEach(m => observer.observe(m));
+  }
+
+  // ---------- DDL flash on lineage click ----------
+  function flashDDL(id) {
+    setPanel('plan');
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.classList.remove('flash');
+    void el.offsetWidth;
+    el.classList.add('flash');
+    setTimeout(() => el.classList.remove('flash'), 1400);
+  }
+
+  // ---------- Dev console ----------
+  function setDevcon(open) {
+    document.body.dataset.devcon = open ? 'open' : 'closed';
+  }
+
+  // ---------- JSON payload: copy + download ----------
+  function getJsonPayloadText() {
+    const pre = document.getElementById('livePayloadJson');
+    if (!pre) return '';
+    // textContent strips the <span> syntax-highlight tags and returns clean JSON
+    return pre.textContent || '';
+  }
+
+  function projectFilenameBase() {
+    const nameEl = document.getElementById('proj-name');
+    const name = (nameEl && nameEl.textContent.trim()) || 'pipeline';
+    // Slug-safe
+    return name.replace(/[^a-z0-9_.-]+/gi, '-').replace(/^-+|-+$/g, '');
+  }
+
+  function copyJsonPayload(ev) {
+    const text = getJsonPayloadText();
+    const btn = document.getElementById('copyJsonBtn');
+    const label = btn ? btn.querySelector('span') : null;
+    const finish = (ok) => {
+      if (!btn) return;
+      const originalText = label ? label.textContent : 'Copy';
+      btn.classList.add('copied');
+      if (label) label.textContent = ok ? 'Copied ✓' : 'Copy failed';
+      setTimeout(() => {
+        btn.classList.remove('copied');
+        if (label) label.textContent = 'Copy';
+      }, 1400);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => finish(true)).catch(() => finish(false));
+    } else {
+      // Fallback for older browsers
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed'; ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        finish(true);
+      } catch (e) { finish(false); }
+    }
+  }
+
+  function downloadJsonPayload() {
+    const text = getJsonPayloadText();
+    const blob = new Blob([text], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = projectFilenameBase() + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  // ---------- Theme toggle (light / dark) ----------
+  // Icon shows what you'll switch TO (moon in light mode, sun in dark mode)
+  function applyTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    const sun = document.querySelector('.theme-sun');
+    const moon = document.querySelector('.theme-moon');
+    if (sun && moon) {
+      sun.style.display  = theme === 'dark' ? ''     : 'none';
+      moon.style.display = theme === 'dark' ? 'none' : '';
+    }
+    try { localStorage.setItem('pba.theme', theme); } catch (e) {}
+  }
+  function toggleTheme() {
+    const cur = document.documentElement.dataset.theme || 'light';
+    applyTheme(cur === 'dark' ? 'light' : 'dark');
+  }
+  // Boot theme from localStorage (default light)
+  (function bootTheme(){
+    let saved = 'light';
+    try { saved = localStorage.getItem('pba.theme') || 'light'; } catch (e) {}
+    applyTheme(saved);
+  })();
+
+  // ---------- Reconciliation toggle + dropdown ----------
+  function setReconciliation(enabled) {
+    document.querySelectorAll('.recon-toggle').forEach(el => el.classList.toggle('enabled', enabled));
+    // Mirror the checkbox state across the topbar toggle + persona-conversation toggles
+    document.querySelectorAll('#reconToggle, #topbarReconToggle, .recon-toggle input[type="checkbox"]').forEach(cb => { cb.checked = enabled; });
+    document.getElementById('anvizentDropdown').style.display = enabled ? 'block' : 'none';
+    if (!enabled) closeAnvizentMenu();
+    if (enabled) {
+      // Show a brief inline confirmation in the plan card
+      const note = document.getElementById('reconNote');
+      if (!note) {
+        const reconBlocks = document.querySelectorAll('.recon-toggle');
+        reconBlocks.forEach(rb => {
+          if (!rb.querySelector('.recon-confirm')) {
+            const c = document.createElement('div');
+            c.className = 'recon-confirm';
+            c.style.cssText = 'margin-top:10px; padding-top:10px; border-top:1px solid var(--accent-line); font-size:11.5px; color:var(--accent); font-weight:600;';
+            c.innerHTML = '✓ Reconciliation enabled. Datamart outputs will route through the Reconciliation Agent. Look for the <strong>Reconciliation ▾</strong> menu in the topbar.';
+            rb.appendChild(c);
+          }
+        });
+      }
+    } else {
+      document.querySelectorAll('.recon-confirm').forEach(n => n.remove());
+    }
+  }
+  function toggleAnvizentMenu() {
+    document.getElementById('anvizentMenu').classList.toggle('open');
+  }
+  function closeAnvizentMenu() {
+    const m = document.getElementById('anvizentMenu');
+    if (m) m.classList.remove('open');
+  }
+  // Click outside to close the menu
+  document.addEventListener('click', (e) => {
+    const dd = document.getElementById('anvizentDropdown');
+    if (dd && !dd.contains(e.target)) closeAnvizentMenu();
+  });
+
+  // Stub views — toast-ish inline notification + offer to jump to full Anvizent
+  function openAnvizentView(which) {
+    closeAnvizentMenu();
+    const labels = {
+      exceptions: 'Exception queue — 2 open (Acme R3 fail, Wayne threshold)',
+      approvals: 'Approval queue — 1 pending (Wayne override, waiting on Sarah Chen)',
+      rules: 'Active rules — 7 (R1, R2, R3, R4, R5, R6, R_threshold)',
+      facts: 'Facts browser — 1,847 committed facts with proof trees',
+      references: 'Reference library — currency, country, fiscal calendar, GL accounts',
+      audit: 'Audit log — append-only governance events',
+      agent: 'Reconciliation Agent — opens conversational reconciliation surface',
+    };
+    showAnvizentSheet(which, labels[which] || which);
+  }
+  function openAnvizentFull() {
+    closeAnvizentMenu();
+    // Open the full Anvizent demo in a new tab
+    window.open('anvizent_demo_ui.html', '_blank');
+  }
+  function showAnvizentSheet(view, label) {
+    // Lightweight inline sheet that previews the view, with link to full demo
+    let sheet = document.getElementById('anvizSheet');
+    if (!sheet) {
+      sheet = document.createElement('div');
+      sheet.id = 'anvizSheet';
+      sheet.className = 'anviz-sheet';
+      document.body.appendChild(sheet);
+    }
+    sheet.innerHTML = `
+      <div class="anviz-sheet-card">
+        <div class="anviz-sheet-head">
+          <div>
+            <div style="font-weight:600; font-size:14px;">Reconciliation · ${view}</div>
+            <div style="font-size:11.5px; color:var(--ink-3); margin-top:2px;">Reconciliation add-on · Reconciliation Agent</div>
+          </div>
+          <button class="btn ghost icon" onclick="document.getElementById('anvizSheet').classList.remove('open')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+        </div>
+        <div class="anviz-sheet-body">${getAnvizentViewBody(view)}</div>
+        <div class="anviz-sheet-foot">
+          <button class="btn" onclick="document.getElementById('anvizSheet').classList.remove('open')">Close</button>
+          <span style="flex:1"></span>
+          <button class="btn cta" onclick="openAnvizentFull()">Open Full Reconciliation App →</button>
+        </div>
+      </div>
+    `;
+    setTimeout(() => sheet.classList.add('open'), 10);
+  }
+  function getAnvizentViewBody(view) {
+    if (view === 'exceptions') {
+      return `
+        <div style="font-size:12.5px; color:var(--ink-2); margin-bottom:14px; line-height:1.55;">Records from this pipeline that failed validation. The Reconciliation Agent has triaged each with a recommendation.</div>
+        ${exceptionRow('Acme Corp', 'Sale · $1.24M', 'R3 — payment_terms NET90 not allowed', 'amber',
+          'Has <code>legal_one_off = true</code>. Agent recommends R3 amendment with permanent legal_one_off exemption. 4 historical cases match this pattern.')}
+        ${exceptionRow('Wayne Industries', 'Sale · $850K', 'R_threshold — exceeds $500K cap', 'red',
+          'Side letter (DocuSign verified) authorizes extended terms. Agent recommends single-instance override. Waiting on Sarah Chen.')}
+      `;
+    }
+    if (view === 'approvals') {
+      return `
+        <div style="font-size:12.5px; color:var(--ink-2); margin-bottom:14px; line-height:1.55;">Proposals awaiting approval for this pipeline's facts and rules.</div>
+        ${approvalRow('Wayne override', 'exception_override', 'Sarah Chen', 'pending 6 days · 3x Sarah&apos;s avg response time',
+          'Agent: ready to draft a nudge if you&apos;d like.')}
+      `;
+    }
+    if (view === 'rules') {
+      return `
+        <div style="font-size:12.5px; color:var(--ink-2); margin-bottom:14px; line-height:1.55;">Active rules in scope for this pipeline.</div>
+        ${rulesList()}
+      `;
+    }
+    if (view === 'facts') {
+      return `
+        <div style="font-size:12.5px; color:var(--ink-2); margin-bottom:14px; line-height:1.55;">Committed facts produced by this pipeline. Each carries a proof tree referencing the rules and references active at commit time.</div>
+        ${factRow('Helix Biotech', 'Sale', '$2.4M', 'Q1 recognized $166,667 (R6 partition)')}
+        ${factRow('Initech', 'Sale', '$412K', '—')}
+        ${factRow('Soylent', 'Sale', '$890K', '—')}
+        <div style="text-align:center; font-size:11.5px; color:var(--ink-3); margin-top:8px;">+ 1,844 more facts — open full Anvizent to browse</div>
+      `;
+    }
+    if (view === 'references') {
+      return `
+        <div style="font-size:12.5px; color:var(--ink-2); margin-bottom:14px; line-height:1.55;">Dimension data this pipeline binds to. Each fact is anchored to the version of every reference active at its effective date.</div>
+        ${refRow('Currency codes', 'Dictionary · v3', 'USD, EUR, GBP, JPY, CAD, CHF')}
+        ${refRow('Fiscal calendar — Globex', 'Dictionary · v2', 'FY26 Q1-Q4 · calendar-aligned')}
+        ${refRow('Chart of Accounts — Globex Main', 'Hierarchy · v7', '12 nodes, 3 levels · synced from NetSuite')}
+        ${refRow('Payment terms', 'Lookup · v1', 'NET30, NET60, NET90, ONE_TIME, EXTENDED_90')}
+      `;
+    }
+    if (view === 'audit') {
+      return `
+        <div style="font-size:12.5px; color:var(--ink-2); margin-bottom:14px; line-height:1.55;">Recent governance events for this pipeline (append-only).</div>
+        ${auditRow('2026-05-08 06:14', 'pattern.detected', 'system', 'Recurring NET90 + legal_one_off pattern surfaced')}
+        ${auditRow('2026-04-22 11:18', 'exception.raise', 'pipeline', 'Wayne Sale $850K · R_threshold fail')}
+        ${auditRow('2026-04-22 09:40', 'exception.raise', 'pipeline', 'Acme Sale $1.24M · R3 fail')}
+        ${auditRow('2026-04-22 09:31', 'fact.commit', 'pipeline', 'Helix Sale · hash 0x4d8a3f...e1c2b')}
+        ${auditRow('2026-04-15 14:03', 'rule.activate', 'Sarah Chen', 'Library 2026-04-22-snapshot')}
+      `;
+    }
+    if (view === 'agent') {
+      return `
+        <div style="font-size:12.5px; color:var(--ink-2); margin-bottom:14px; line-height:1.55;">Conversational reconciliation for this pipeline. Ask anything; the Reconciliation Agent has access to facts, rules, exceptions, references, and the audit log.</div>
+        <div style="background:var(--bg-soft); border:1px solid var(--line); border-radius:10px; padding:14px;">
+          <div style="font-size:11px; color:var(--ink-3); text-transform:uppercase; letter-spacing:.05em; margin-bottom:8px;">Suggested questions</div>
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            <button class="btn sm" style="justify-content:flex-start;" onclick="openAnvizentFull()">Why is Helix Q1 revenue only $166K?</button>
+            <button class="btn sm" style="justify-content:flex-start;" onclick="openAnvizentFull()">Triage all open exceptions</button>
+            <button class="btn sm" style="justify-content:flex-start;" onclick="openAnvizentFull()">What patterns has the agent detected this week?</button>
+            <button class="btn sm" style="justify-content:flex-start;" onclick="openAnvizentFull()">Show me Sarah's pending approvals</button>
+          </div>
+          <div style="margin-top:12px; font-size:11.5px; color:var(--ink-3); text-align:center;">Click any question or open the full Anvizent surface →</div>
+        </div>
+      `;
+    }
+    return '<div style="font-size:12.5px; color:var(--ink-2);">View not implemented yet.</div>';
+  }
+
+  function exceptionRow(entity, verbAmt, rule, sev, agentNote) {
+    const cls = sev === 'red' ? 'err' : 'warn';
+    return `
+      <div style="background:var(--bg-soft); border:1px solid var(--line); border-left:3px solid var(--${sev === 'red' ? 'err' : 'warn'}); border-radius:8px; padding:10px 12px; margin-bottom:8px;">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+          <strong style="font-size:13px;">${entity}</strong>
+          <span class="pill ${cls}" style="font-size:10.5px; padding:1px 7px;">${verbAmt}</span>
+        </div>
+        <div style="font-size:12px; color:var(--ink-2); margin-bottom:6px;">${rule}</div>
+        <div style="font-size:11.5px; color:var(--ink-2); padding:6px 8px; background:var(--bg-elev); border-radius:6px;">
+          <span style="color:var(--accent); font-weight:600;">✦ Agent:</span> ${agentNote}
+        </div>
+      </div>
+    `;
+  }
+  function approvalRow(target, type, approver, urgency, note) {
+    return `
+      <div style="background:var(--bg-soft); border:1px solid var(--line); border-left:3px solid var(--warn); border-radius:8px; padding:10px 12px; margin-bottom:8px;">
+        <div style="display:flex; gap:6px; align-items:center; margin-bottom:3px;">
+          <strong style="font-size:13px;">${target}</strong>
+          <span class="pill" style="font-size:10.5px;">${type}</span>
+        </div>
+        <div style="font-size:11.5px; color:var(--ink-2); margin-bottom:4px;">awaiting <strong>${approver}</strong> · ${urgency}</div>
+        <div style="font-size:11.5px; color:var(--ink-2); padding:6px 8px; background:var(--bg-elev); border-radius:6px;">${note}</div>
+      </div>
+    `;
+  }
+  function rulesList() {
+    const rules = [
+      ['R1', 'Entity resolution', 'Industry'],
+      ['R2', 'Required role assignment', 'Industry'],
+      ['R3', 'One-time payment terms only', 'Tenant: Globex'],
+      ['R4', 'Mutually exclusive verb classifiers', 'Industry'],
+      ['R5', 'Cross-verb date consistency', 'Industry'],
+      ['R6', 'Revenue recognition partition', 'Industry'],
+      ['R_threshold', 'Cash settlement threshold ($500K)', 'Workspace: Main'],
+    ];
+    return rules.map(([id, title, scope]) => `
+      <div style="display:flex; align-items:center; gap:8px; padding:7px 10px; background:var(--bg-soft); border:1px solid var(--line); border-radius:6px; margin-bottom:5px;">
+        <code style="font-family:var(--f-mono); font-size:11px; background:var(--bg-elev); border:1px solid var(--line); padding:1px 6px; border-radius:3px;">${id}</code>
+        <span style="font-size:12.5px; flex:1;">${title}</span>
+        <span class="pill" style="font-size:10.5px;">${scope}</span>
+      </div>
+    `).join('');
+  }
+  function factRow(entity, verb, amount, derived) {
+    return `
+      <div style="display:flex; align-items:center; gap:8px; padding:8px 10px; background:var(--bg-soft); border:1px solid var(--line); border-radius:6px; margin-bottom:5px;">
+        <strong style="font-size:12.5px;">${entity}</strong>
+        <span class="pill" style="font-size:10.5px;">${verb}</span>
+        <span style="font-family:var(--f-mono); font-size:11.5px; color:var(--ink-2);">${amount}</span>
+        <span style="flex:1; font-size:11.5px; color:var(--ink-3);">${derived}</span>
+      </div>
+    `;
+  }
+  function refRow(name, type, sample) {
+    return `
+      <div style="padding:8px 10px; background:var(--bg-soft); border:1px solid var(--line); border-radius:6px; margin-bottom:5px;">
+        <div style="display:flex; gap:8px; align-items:center; margin-bottom:3px;">
+          <strong style="font-size:12.5px;">${name}</strong>
+          <span class="pill" style="font-size:10.5px;">${type}</span>
+        </div>
+        <div style="font-size:11.5px; color:var(--ink-3); font-family:var(--f-mono);">${sample}</div>
+      </div>
+    `;
+  }
+  function auditRow(ts, action, actor, detail) {
+    return `
+      <div style="display:flex; gap:10px; align-items:flex-start; padding:6px 10px; font-size:11.5px; border-bottom:1px solid var(--line);">
+        <span style="font-family:var(--f-mono); color:var(--ink-3); width:130px; flex-shrink:0;">${ts}</span>
+        <span class="pill" style="font-size:10px;">${action}</span>
+        <span style="color:var(--ink-2); width:90px; flex-shrink:0;">${actor}</span>
+        <span style="color:var(--ink-1); flex:1;">${detail}</span>
+      </div>
+    `;
+  }
+
+  // ---------- composer auto-grow ----------
+  const ta = document.getElementById('dockInput');
+  if (ta) {
+    ta.addEventListener('input', () => {
+      ta.style.height = 'auto';
+      ta.style.height = Math.min(ta.scrollHeight, 160) + 'px';
+    });
+  }
+
+  // Populate JSON size meta after the DOM has settled
+  (function updateJsonMeta(){
+    const meta = document.getElementById('copyJsonMeta');
+    const text = getJsonPayloadText();
+    if (meta && text) {
+      const bytes = new Blob([text]).size;
+      const kb = (bytes / 1024).toFixed(1);
+      const lines = text.split('\n').length;
+      meta.textContent = `${projectFilenameBase()}.json · ${lines} lines · ${kb} KB`;
+    }
+  })();
+
+  // boot
+  setupObserver();
+
+  // ---------- Navigation Prototype Logic ----------
+  document.querySelectorAll('.rail-item').forEach(item => {
+    item.addEventListener('click', function() {
+      const label = this.getAttribute('aria-label');
+      
+      // Update active states for top routes
+      document.querySelectorAll('.rail-nav .rail-item').forEach(b => b.classList.remove('active'));
+      
+      if(this.closest('.rail-nav')) {
+        this.classList.add('active');
+      }
+      
+      if(label === 'Home') setMode('landing');
+      if(label === 'Pipeline Builder') setMode('empty');
+      if(label === 'Data Catalog') setMode('catalog');
+      if(label === 'Spark Runs') setMode('runs');
+      if(label === 'RAG & Learning') setMode('rag');
+      if(label === 'Settings') setMode('settings');
+    });
+  });
+
+  // Empty state recent projects
+  document.querySelectorAll('.empty-rec').forEach(btn => {
+    btn.setAttribute('onclick', "setMode('populated')");
+    btn.addEventListener('click', () => {
+       document.querySelectorAll('.rail-nav .rail-item').forEach(b => b.classList.remove('active'));
+       const bldBtn = Array.from(document.querySelectorAll('.rail-item')).find(b => b.getAttribute('aria-label') === 'Pipeline Builder');
+       if(bldBtn) bldBtn.classList.add('active');
+    });
+  });
+
+  // Topbar Breadcrumb click to go back to projects
+  const breadcrumbLinks = document.querySelectorAll('.crumb-link');
+  breadcrumbLinks.forEach(link => {
+    link.addEventListener('click', () => {
+       document.querySelectorAll('.rail-nav .rail-item').forEach(b => b.classList.remove('active'));
+       const projBtn = Array.from(document.querySelectorAll('.rail-item')).find(b => b.getAttribute('aria-label') === 'Home');
+       if(projBtn) projBtn.classList.add('active');
+       setMode('landing');
+    });
+  });
+
+  // Conversation CTA Buttons Feedback (mock interaction)
+  document.querySelectorAll('.conv-inner .btn').forEach(btn => {
+    if(btn.closest('.sc-actions') || btn.closest('.defer-actions') || btn.closest('.dc-actions')) {
+      if(!btn.getAttribute('onclick')) {
+        btn.addEventListener('click', function() {
+          const isDeployButton = this.textContent.trim() === 'Accept Plan' || this.textContent.trim() === 'Deploy Pipeline';
+          const originalText = this.textContent;
+
+          if (isDeployButton) {
+            this.textContent = 'Deploying to DataBricks...';
+            this.style.pointerEvents = 'none';
+            setTimeout(() => {
+              // 1. Show learning Toast
+              const toast = document.createElement('div');
+              toast.innerHTML = '✨ Pipeline deployed to DataBricks. Added to RAG Knowledge Base. The agent will remember this design pattern.';
+              toast.style.position = 'fixed';
+              toast.style.bottom = '32px';
+              toast.style.left = '50%';
+              toast.style.transform = 'translateX(-50%)';
+              toast.style.backgroundColor = 'var(--ink-1)';
+              toast.style.color = '#FAF9F5';
+              toast.style.padding = '12px 24px';
+              toast.style.borderRadius = '8px';
+              toast.style.fontSize = '13px';
+              toast.style.fontWeight = '500';
+              toast.style.zIndex = '9999';
+              toast.style.boxShadow = 'var(--shadow-lg)';
+              toast.style.transition = 'opacity 0.3s ease';
+              document.body.appendChild(toast);
+
+              setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+              }, 5000);
+
+              // 2. Navigate to Runs View
+              document.querySelectorAll('.rail-nav .rail-item').forEach(b => b.classList.remove('active'));
+              const runsBtn = Array.from(document.querySelectorAll('.rail-item')).find(b => b.getAttribute('aria-label') === 'Spark Runs');
+              if(runsBtn) runsBtn.classList.add('active');
+              setMode('runs');
+
+              // 3. Show new running job
+              const newJob = document.getElementById('newDeployedJob');
+              if (newJob) newJob.style.display = 'flex';
+
+              this.textContent = 'Deployed ✓';
+              this.style.backgroundColor = 'var(--ok-bg)';
+              this.style.color = 'var(--ok)';
+              this.style.borderColor = 'var(--ok-line)';
+              this.style.pointerEvents = 'auto';
+            }, 1500);
+          } else {
+            // Normal buttons (e.g., "Ask for Correction")
+            if (this.textContent.trim() === 'Ask for correction' || this.textContent.trim() === 'Edit config manually') {
+              this.textContent = 'Opening chat...';
+              setTimeout(() => {
+                 this.textContent = originalText;
+                 const composer = document.querySelector('.composer textarea');
+                 if (composer) {
+                   composer.focus();
+                   composer.value = "I'd like to make a correction to... ";
+                 }
+              }, 500);
+              return;
+            }
+
+            this.textContent = originalText + ' ✓';
+            this.style.backgroundColor = 'var(--ok-bg)';
+            this.style.color = 'var(--ok)';
+            this.style.borderColor = 'var(--ok-line)';
+            setTimeout(() => {
+              this.textContent = originalText;
+              this.style.backgroundColor = '';
+              this.style.color = '';
+              this.style.borderColor = '';
+            }, 2000);
+          }
+        });
+      }
+    }
+  });
+
+</script>
+
+</body>
+</html>
