@@ -146,26 +146,56 @@
   .app { display:flex; height:100vh; width:100vw; }
 
   .rail {
-    width: 60px; flex-shrink:0;
+    width: 64px; flex-shrink:0;
     background: var(--bg);
     border-right: 1px solid var(--line);
     display:flex; flex-direction:column; align-items:center;
-    padding: 12px 0;
+    padding: 16px 0;
+    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .rail.expanded {
+    width: 240px;
+    align-items: stretch;
+    padding: 16px 12px;
   }
   .rail-logo {
     width:36px; height:36px; border-radius:10px;
     background: var(--ink-1); color:#FAF9F5;
     display:flex; align-items:center; justify-content:center;
     font-family: var(--f-serif); font-weight:600; font-size:18px; font-style:italic;
-    margin-bottom: 16px;
+    transition: all 0.3s ease;
+    flex-shrink: 0;
   }
-  .rail-nav { display:flex; flex-direction:column; gap:4px; flex:1; align-items:center; }
+  .rail-nav { display:flex; flex-direction:column; gap:6px; flex:1; align-items:center; width: 100%; }
+  .rail.expanded .rail-nav { align-items: stretch; }
+  
   .rail-item {
-    width:40px; height:40px; border-radius:10px;
+    width: 44px; height: 44px; border-radius:10px;
     display:flex; align-items:center; justify-content:center;
-    color: var(--ink-3); background: transparent; border: none;
+    color: var(--ink-2); background: transparent; border: none;
     position: relative; transition: all .15s ease;
+    cursor: pointer;
+    overflow: hidden;
   }
+  .rail.expanded .rail-item {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 0 14px;
+  }
+  .nav-label {
+    margin-left: 14px;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    display: none;
+    transition: opacity 0.2s ease;
+  }
+  .rail.expanded .nav-label {
+    display: block;
+    opacity: 1;
+  }
+  .rail-item svg { flex-shrink: 0; }
   .rail-item:hover { background: var(--bg-muted); color: var(--ink-1); }
   .rail-item.active { background: var(--ink-1); color: #FAF9F5; }
   .rail-item .tip {
@@ -174,8 +204,9 @@
     border-radius: 6px; white-space: nowrap; opacity:0; pointer-events:none;
     transition: opacity .15s ease; font-weight: 500; z-index: 200;
   }
-  .rail-item:hover .tip { opacity: 1; }
-  .rail-bottom { display:flex; flex-direction:column; gap:8px; align-items:center; }
+  .rail:not(.expanded) .rail-item:hover .tip { opacity: 1; }
+  .rail-bottom { display:flex; flex-direction:column; gap:12px; align-items:center; width: 100%; }
+  .rail.expanded .rail-bottom { align-items: stretch; }
   .avatar-sm {
     width:32px; height:32px; border-radius:50%;
     background: linear-gradient(135deg, #6B7280, #374151);
@@ -1097,6 +1128,20 @@
   }
   .ctx-footer-row b { color: var(--ink-1); font-weight: 600; }
 
+  /* JSON Tier Styling */
+  .json-tier-group { margin-bottom: 12px; background: var(--bg-soft); border-radius: 10px; border: 1px solid var(--line); overflow: hidden; }
+  .json-tier-header { display: flex; align-items: center; gap: 10px; padding: 12px 14px; cursor: pointer; color: var(--ink-1); }
+  .json-tier-header svg { width: 14px; height: 14px; stroke-width: 2; color: var(--ink-1); fill: var(--ink-1); }
+  .json-tier-header strong { font-size: 13px; }
+  .json-tier-content { padding: 0 14px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .json-tier-container { background: var(--bg-elev); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow-sm); overflow: hidden; }
+  .json-tier-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; cursor: pointer; }
+  .json-tier-body { padding: 0 14px 14px 14px; border-top: 1px solid var(--line); overflow-x: auto; display: none; }
+  .json-tier-left { display: flex; align-items: center; gap: 12px; }
+  .json-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .json-tier-left strong { font-size: 13.5px; color: var(--ink-1); }
+  .json-tier-right { display: flex; gap: 8px; }
+
   /* JSON action bar — copy/download above the pre */
   .json-actions {
     display: flex;
@@ -1599,13 +1644,31 @@
 <div class="app">
 
   <!-- Left rail -->
-  <aside class="rail">
-    <div class="rail-logo">A</div>
+  <aside class="rail" id="global-rail">
+    <div style="display:flex; justify-content: space-between; align-items:center; width:100%; margin-bottom: 24px; padding: 0 4px;">
+      <div class="rail-logo">A</div>
+      <button class="btn ghost sm" id="rail-toggle-btn" aria-label="Collapse Menu" style="padding: 4px; border:none; display:none; flex-shrink: 0;" onclick="toggleRail()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="20" height="20" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+    </div>
+    
+    <button class="rail-item" id="rail-expand-icon" aria-label="Expand Menu" onclick="toggleRail()" style="margin-bottom:12px;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="20" height="20" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+      <span class="tip">Expand Menu</span>
+    </button>
+
     <div class="rail-nav">
       <button class="rail-item" aria-label="Home">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="18" height="18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
         </svg>
+        <span class="nav-label">Home</span>
         <span class="tip">Home</span>
       </button>
       <button class="rail-item active" aria-label="Pipeline Builder">
@@ -1613,6 +1676,7 @@
           <circle cx="12" cy="12" r="3"></circle>
           <path d="M12 2v4M12 18v4M2 12h4M18 12h4"></path>
         </svg>
+        <span class="nav-label">Pipeline Builder</span>
         <span class="tip">Pipeline Builder</span>
       </button>
       <button class="rail-item" aria-label="Spark Runs">
@@ -1620,6 +1684,7 @@
           <circle cx="12" cy="12" r="10"></circle>
           <polyline points="12 6 12 12 16 14"></polyline>
         </svg>
+        <span class="nav-label">Spark Runs</span>
         <span class="tip">Spark Runs</span>
       </button>
       <button class="rail-item" aria-label="Data Catalog">
@@ -1628,6 +1693,7 @@
           <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
           <line x1="12" y1="22.08" x2="12" y2="12"></line>
         </svg>
+        <span class="nav-label">Data Catalog</span>
         <span class="tip">Data Catalog</span>
       </button>
       <button class="rail-item" aria-label="RAG &amp; Learning">
@@ -1635,6 +1701,7 @@
           <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
           <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
         </svg>
+        <span class="nav-label">RAG &amp; Learning</span>
         <span class="tip">RAG &amp; Learning</span>
       </button>
     </div>
@@ -1644,9 +1711,13 @@
           <circle cx="12" cy="12" r="3"></circle>
           <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path>
         </svg>
+        <span class="nav-label">Settings</span>
         <span class="tip">Settings</span>
       </button>
-      <div class="avatar-sm" title="Maya R. · Director of Ops">MR</div>
+      <div style="display:flex; align-items:center; gap:12px; padding:0 6px;">
+        <div class="avatar-sm" title="Maya R. - Director of Ops" style="flex-shrink:0;">MR</div>
+        <div class="nav-label" style="font-size:13px; margin-left:0; line-height:1.4;">Maya R.<br><span style="font-size:11px; color:var(--ink-3); font-weight:400;">Director of Ops</span></div>
+      </div>
     </div>
   </aside>
 
@@ -2466,16 +2537,16 @@ ALTER TABLE <span class="ty">dim_product</span> <span class="add">ADD COLUMN rev
 
         <div class="art-tabs">
           <button class="art-tab" data-panel="context" onclick="setPanel('context', true)">
-            <div class="art-tab-name"><span class="art-tab-state ready"></span>Context</div>
-            <div class="art-tab-sub">question · 4 facts · 3 metrics</div>
+            <div class="art-tab-name" style="justify-content:center">Context</div>
           </button>
           <button class="art-tab on" data-panel="plan" onclick="setPanel('plan', true)">
-            <div class="art-tab-name"><span class="art-tab-state progress"></span>Data Pipeline</div>
-            <div class="art-tab-sub">Source · DW · DM</div>
+            <div class="art-tab-name" style="justify-content:center">Plan</div>
           </button>
           <button class="art-tab" data-panel="output" onclick="setPanel('output', true)">
-            <div class="art-tab-name"><span class="art-tab-state"></span>Spark Workflow</div>
-            <div class="art-tab-sub">JSON Payload</div>
+            <div class="art-tab-name" style="justify-content:center">Output</div>
+          </button>
+          <button class="art-tab" data-panel="run" onclick="setPanel('run', true)">
+            <div class="art-tab-name" style="justify-content:center">Run/DryRun</div>
           </button>
         </div>
 
@@ -2486,137 +2557,113 @@ ALTER TABLE <span class="ty">dim_product</span> <span class="add">ADD COLUMN rev
             <h3>Context</h3>
             <p class="ctx-intro">A plain-English view of the data this project will produce — what it answers, where it comes from, and how you can slice it.</p>
 
-            <!-- 1. Business Question — Maya's actual ask from this project's conversation -->
+            <!-- 1. Business Question -->
             <div class="ctx-business">
               <div class="ctx-icon">💡</div>
               <div>
-                <div class="ctx-label">Business Question</div>
-                <p>Maya needs the "more profitable but smaller" set for her QBR Tuesday — product lines where gross margin grew year-over-year but revenue fell. The answer drives a SKU rationalization argument: which lines to double down on, sunset, or revisit pricing on.</p>
+                <div class="ctx-label">Business Objective</div>
+                <p>The executive team needs a consolidated view of global sales performance. This pipeline aggregates raw Salesforce opportunity data, marries it with ERP product definitions and regional mapping, and produces a clean, high-level Data Mart (DM_Sales_revenue) for downstream BI dashboards.</p>
               </div>
             </div>
 
-            <!-- 2. Data Sources — the three actual feeds from the plan -->
+            <!-- 2. Data Sources -->
             <div class="ctx-block sources">
               <div class="ctx-block-head"><span class="e">📁</span> Where Does the Data Come From?</div>
               <div class="ctx-sources-grid">
                 <div class="ctx-source-card primary">
                   <div class="ctx-source-head">
-                    <div class="ctx-source-logo">OR</div>
+                    <div class="ctx-source-logo" style="background:#0ea5e9;">SF</div>
                     <div>
-                      <div class="ctx-source-name">Order History</div>
-                      <div class="ctx-source-type">Relational order system</div>
+                      <div class="ctx-source-name">Salesforce</div>
+                      <div class="ctx-source-type">CRM Opportunities</div>
                     </div>
                     <span class="ctx-primary-badge">Primary</span>
                   </div>
                   <ul class="ctx-source-items">
-                    <li><span class="e">💰</span> Revenue per order, quantities, currency</li>
-                    <li><span class="e">📅</span> Close dates for period attribution</li>
-                    <li><span class="e">↩️</span> Returns netted out of revenue</li>
+                    <li><span class="e">💰</span> Deal amounts, stages, close dates</li>
+                    <li><span class="e">🏢</span> Account and Owner IDs</li>
+                    <li><span class="e">🔄</span> Ingested incrementally (hourly)</li>
                   </ul>
                 </div>
                 <div class="ctx-source-card">
                   <div class="ctx-source-head">
-                    <div class="ctx-source-logo" style="background:#0ea5e9;">PM</div>
+                    <div class="ctx-source-logo" style="background:#d97706;">ERP</div>
                     <div>
                       <div class="ctx-source-name">Product Master</div>
-                      <div class="ctx-source-type">ERP product catalog (live sync)</div>
+                      <div class="ctx-source-type">Enterprise DB</div>
                     </div>
                   </div>
                   <ul class="ctx-source-items">
-                    <li><span class="e">📦</span> Product line and category classification</li>
-                    <li><span class="e">💵</span> Standard cost per unit</li>
-                    <li><span class="e">🟢</span> Lifecycle status (active vs. discontinued)</li>
+                    <li><span class="e">📦</span> SKU definitions and hierarchy</li>
+                    <li><span class="e">💵</span> Standard unit costs</li>
+                    <li><span class="e">🟢</span> Active lifecycle status</li>
                   </ul>
                 </div>
                 <div class="ctx-source-card">
                   <div class="ctx-source-head">
-                    <div class="ctx-source-logo" style="background:#d97706;">FF</div>
+                    <div class="ctx-source-logo" style="background:#10b981;">HR</div>
                     <div>
-                      <div class="ctx-source-name">Freight Cost Feed</div>
-                      <div class="ctx-source-type">3PL provider · S3 drop</div>
+                      <div class="ctx-source-name">Region Mapping</div>
+                      <div class="ctx-source-type">Internal Taxonomy</div>
                     </div>
-                    <span class="ctx-primary-badge" style="background:#d97706;">Pending cred</span>
                   </div>
                   <ul class="ctx-source-items">
-                    <li><span class="e">🚚</span> Freight cost per shipment</li>
-                    <li><span class="e">📐</span> Allocation back to product lines</li>
-                    <li><span class="e">⚠️</span> Counts inside margin per Finance's definition</li>
+                    <li><span class="e">🌍</span> Territory to region mapping</li>
+                    <li><span class="e">👥</span> Sales rep alignment</li>
                   </ul>
                 </div>
               </div>
             </div>
 
-            <!-- 3. What Can You Analyze — derived from product-line grain + the two YoY measures -->
+            <!-- 3. What Can You Analyze -->
             <div class="ctx-block analyze">
               <div class="ctx-block-head"><span class="e">🔍</span> What Can You Analyze?</div>
               <div class="ctx-analyze-grid">
                 <div class="ctx-analyze-card">
-                  <div class="ctx-analyze-circle">📦</div>
-                  <div class="ctx-analyze-name">By Product Line</div>
-                  <div class="ctx-analyze-q">Which of the 412 lines moved the most YoY?</div>
+                  <div class="ctx-analyze-circle">🌍</div>
+                  <div class="ctx-analyze-name">By Region</div>
+                  <div class="ctx-analyze-q">Which territories generate the most revenue?</div>
                 </div>
                 <div class="ctx-analyze-card">
                   <div class="ctx-analyze-circle">📅</div>
-                  <div class="ctx-analyze-name">By Fiscal Year</div>
-                  <div class="ctx-analyze-q">How does FY25 compare to FY24?</div>
+                  <div class="ctx-analyze-name">By Time Period</div>
+                  <div class="ctx-analyze-q">How do monthly sales trend year-over-year?</div>
                 </div>
                 <div class="ctx-analyze-card">
                   <div class="ctx-analyze-circle">📈</div>
-                  <div class="ctx-analyze-name">By Margin Direction</div>
-                  <div class="ctx-analyze-q">Which lines gained margin, which lost it?</div>
+                  <div class="ctx-analyze-name">By Win Rate</div>
+                  <div class="ctx-analyze-q">What is the ratio of closed-won vs lost deals?</div>
                 </div>
                 <div class="ctx-analyze-card">
-                  <div class="ctx-analyze-circle">💵</div>
-                  <div class="ctx-analyze-name">By Revenue Direction</div>
-                  <div class="ctx-analyze-q">Which lines grew revenue, which shrank?</div>
-                </div>
-                <div class="ctx-analyze-card" style="grid-column: span 2;">
-                  <div class="ctx-analyze-circle">🎯</div>
-                  <div class="ctx-analyze-name">By Movement Quadrant</div>
-                  <div class="ctx-analyze-q">Profitable-but-smaller · Growing · Eroding · Underperforming — where does each product land?</div>
+                  <div class="ctx-analyze-circle">📦</div>
+                  <div class="ctx-analyze-name">By Product Line</div>
+                  <div class="ctx-analyze-q">Which SKUs drive the highest margins?</div>
                 </div>
               </div>
             </div>
 
-            <!-- 4. Key Metrics — the three from this plan: 2 new + 1 reused -->
+            <!-- 4. Key Metrics -->
             <div class="ctx-block metrics">
               <div class="ctx-block-head"><span class="e">📈</span> Key Metrics Available</div>
 
               <div class="ctx-metric-card">
                 <div class="ctx-metric-head">
-                  <span class="ctx-metric-icon">📈</span>
-                  <span class="ctx-metric-name">Margin Gain YoY <span class="ctx-tag-new">NEW</span></span>
-                </div>
-                <div class="ctx-metric-desc">How much more profitable a product line became this fiscal year vs. last. Measured in percentage points (this year's margin minus last year's).</div>
-                <div class="ctx-metric-example">
-                  <b>Example:</b> A line at 12% margin last year and 18% this year → <b>+6 percentage-point gain</b>. Anything &gt; 0 means more profitable; the bigger the number, the bigger the improvement.
-                </div>
-              </div>
-
-              <div class="ctx-metric-card">
-                <div class="ctx-metric-head">
-                  <span class="ctx-metric-icon">📉</span>
-                  <span class="ctx-metric-name">Revenue Change YoY <span class="ctx-tag-new">NEW</span></span>
-                </div>
-                <div class="ctx-metric-desc">Whether a product line's total revenue grew or shrank versus the same fiscal year prior. Reported in dollars (already USD-normalized).</div>
-                <div class="ctx-metric-example">
-                  <b>Example:</b> A line that did $4.2M last year and $3.1M this year → <b>-$1.1M (-26%)</b>. Negative + a positive Margin Gain = "profitable-but-smaller."
-                </div>
-              </div>
-
-              <div class="ctx-metric-card">
-                <div class="ctx-metric-head">
                   <span class="ctx-metric-icon">💰</span>
-                  <span class="ctx-metric-name">Gross Margin % <span class="ctx-tag-reused">REUSED · FINANCE</span></span>
+                  <span class="ctx-metric-name">Total Booked Revenue <span class="ctx-tag-new">NEW</span></span>
                 </div>
-                <div class="ctx-metric-desc">The fraction of each revenue dollar that remains after product cost and freight. Comes straight from the Finance team's definition (v3), so this number matches Finance's own dashboards.</div>
-                <div class="ctx-metric-example">
-                  <b>Example:</b> $1M revenue · $300K cost · $50K freight → <b>65% gross margin</b>. Freight <em>is</em> included — same as Finance.
+                <div class="ctx-metric-desc">Sum of amount from closed-won opportunities, grouped by region or product.</div>
+              </div>
+
+              <div class="ctx-metric-card">
+                <div class="ctx-metric-head">
+                  <span class="ctx-metric-icon">🤝</span>
+                  <span class="ctx-metric-name">Deal Count <span class="ctx-tag-reused">REUSED</span></span>
                 </div>
+                <div class="ctx-metric-desc">Total number of distinct opportunities processed in a given time period.</div>
               </div>
             </div>
 
-            <!-- 5. Slice & Dice — anchored to the actual grain and what's available -->
+            <!-- 5. Slice & Dice -->
             <div class="ctx-block slice">
               <div class="ctx-block-head"><span class="e">🎛️</span> How Can You Slice the Data?</div>
               <div class="ctx-slice-grid">
@@ -2625,107 +2672,68 @@ ALTER TABLE <span class="ty">dim_product</span> <span class="add">ADD COLUMN rev
                   <div class="ctx-slice-pills">
                     <span class="ctx-slice-pill">Product Line</span>
                     <span class="ctx-slice-pill">Category</span>
-                    <span class="ctx-slice-pill">Lifecycle Status</span>
                   </div>
                 </div>
                 <div class="ctx-slice-card">
                   <div class="ctx-slice-head"><span>📅</span> Time</div>
                   <div class="ctx-slice-pills">
-                    <span class="ctx-slice-pill">Fiscal Year</span>
-                    <span class="ctx-slice-pill">FY25 vs FY24</span>
-                    <span class="ctx-slice-pill">YTD</span>
+                    <span class="ctx-slice-pill">Month / Quarter / Year</span>
                   </div>
                 </div>
                 <div class="ctx-slice-card">
-                  <div class="ctx-slice-head"><span>🎯</span> Movement</div>
+                  <div class="ctx-slice-head"><span>🌍</span> Geography</div>
                   <div class="ctx-slice-pills">
-                    <span class="ctx-slice-pill">Margin Direction</span>
-                    <span class="ctx-slice-pill">Revenue Direction</span>
-                    <span class="ctx-slice-pill">Quadrant</span>
-                  </div>
-                </div>
-                <div class="ctx-slice-card">
-                  <div class="ctx-slice-head"><span>💵</span> Magnitude</div>
-                  <div class="ctx-slice-pills">
-                    <span class="ctx-slice-pill">Revenue Tier</span>
-                    <span class="ctx-slice-pill">Margin Tier</span>
-                    <span class="ctx-slice-pill">Top N</span>
+                    <span class="ctx-slice-pill">Region</span>
+                    <span class="ctx-slice-pill">Territory</span>
                   </div>
                 </div>
               </div>
-            </div>
-
-            <!-- 6. Sample Questions — specific to this dataset -->
-            <div class="ctx-block questions">
-              <div class="ctx-block-head"><span class="e">❓</span> Sample Questions You Can Answer</div>
-              <div class="ctx-question-grid">
-                <div class="ctx-question-card"><span class="ctx-question-emoji">💡</span><span class="ctx-question-text">Which product lines grew margin in FY25 but lost revenue?</span></div>
-                <div class="ctx-question-card"><span class="ctx-question-emoji">📊</span><span class="ctx-question-text">How many of our 412 lines fall in the profitable-but-smaller quadrant?</span></div>
-                <div class="ctx-question-card"><span class="ctx-question-emoji">🏆</span><span class="ctx-question-text">Top 10 lines by margin gain — what should we double down on?</span></div>
-                <div class="ctx-question-card"><span class="ctx-question-emoji">📉</span><span class="ctx-question-text">Which lines lost the most revenue this year despite improving profitability?</span></div>
-                <div class="ctx-question-card"><span class="ctx-question-emoji">💵</span><span class="ctx-question-text">What's the total revenue at risk in this set?</span></div>
-                <div class="ctx-question-card"><span class="ctx-question-emoji">🏷️</span><span class="ctx-question-text">Is the pattern concentrated in one category or spread across many?</span></div>
-                <div class="ctx-question-card"><span class="ctx-question-emoji">🔧</span><span class="ctx-question-text">Are the margin gains coming from cost reduction or price increases?</span></div>
-                <div class="ctx-question-card"><span class="ctx-question-emoji">📅</span><span class="ctx-question-text">How does FY25's "profitable-but-smaller" set compare to FY24's?</span></div>
-              </div>
-            </div>
-
-            <!-- 7. Data Scope — matches the plan + Maya's discovery answers -->
-            <div class="ctx-block scope">
-              <div class="ctx-block-head"><span class="e">📋</span> Data Scope &amp; Filters</div>
-              <ul class="ctx-scope-list">
-                <li><span class="ctx-scope-icon">⏱️</span><div><span class="ctx-scope-label">Time Range:</span>FY25 versus FY24 (fiscal-year aligned, Maya's choice over calendar)</div></li>
-                <li><span class="ctx-scope-icon">🔍</span><div><span class="ctx-scope-label">Key Filters:</span>Active product lines only (discontinued excluded — they distort the signal) · Returns netted out · USD-normalized for multi-currency · Freight included in margin (per Finance v3)</div></li>
-                <li><span class="ctx-scope-icon">📊</span><div><span class="ctx-scope-label">Grain:</span>One row per product line per fiscal year · ~340 lines in the final mart, filtered from 412 total</div></li>
-              </ul>
             </div>
 
             <!-- 8. Footer -->
             <div class="ctx-footer-row">
-              <div><b>Data sources:</b> Order History · Product Master · Freight Feed</div>
+              <div><b>Data sources:</b> Salesforce · Product Master · Regional Taxonomy</div>
               <div><b>Refresh:</b> Daily · 04:00 ET</div>
             </div>
           </div>
 
-          <!-- Plan panel: lineage + DDL + connections + schedule -->
+          <!-- Plan panel: lineage + DDL + connections -->
           <div class="panel on" id="panel-plan">
             <h3>Data Pipeline Plan</h3>
-            <p>Lineage is generated from the conversation. Click any node to jump to its Spark configuration.</p>
+            <p>Lineage is generated from the conversation and represents the overarching architecture of the data pipeline.</p>
 
-            <h4>Lineage <span class="anchor-jump">interactive</span></h4>
+            <h4>Lineage</h4>
             <div class="lineage-full">
               <svg viewBox="0 0 420 240" style="width:100%; height:auto; display:block;">
-                <g class="lin-rect" data-target="ddl-orders" onclick="flashDDL('ddl-orders')">
+                <g class="lin-rect">
                   <rect x="6"  y="14"  width="92" height="38" rx="8" fill="#F1F4F8" stroke="#DBE1EA"/>
-                  <text x="52" y="38" font-family="JetBrains Mono" font-size="11" fill="#475569" text-anchor="middle">orders</text>
-                </g>
-                <g class="lin-rect" data-target="ddl-products-master" onclick="flashDDL('ddl-products-master')">
-                  <rect x="6"  y="100" width="92" height="38" rx="8" fill="#F1F4F8" stroke="#DBE1EA"/>
-                  <text x="52" y="124" font-family="JetBrains Mono" font-size="11" fill="#475569" text-anchor="middle">products_master</text>
+                  <text x="52" y="38" font-family="JetBrains Mono" font-size="11" fill="#475569" text-anchor="middle">DW1(Sales)</text>
                 </g>
                 <g class="lin-rect">
-                  <rect x="6"  y="186" width="92" height="38" rx="8" fill="#F1F4F8" stroke="#DBE1EA" stroke-dasharray="3 3"/>
-                  <text x="52" y="206" font-family="JetBrains Mono" font-size="10" fill="#475569" text-anchor="middle">freight_feed</text>
-                  <text x="52" y="218" font-family="Inter" font-size="9" fill="#B45309" text-anchor="middle">awaiting cred</text>
+                  <rect x="6"  y="100" width="92" height="38" rx="8" fill="#F1F4F8" stroke="#DBE1EA"/>
+                  <text x="52" y="124" font-family="JetBrains Mono" font-size="11" fill="#475569" text-anchor="middle">DW2(Products)</text>
+                </g>
+                <g class="lin-rect">
+                  <rect x="6"  y="186" width="92" height="38" rx="8" fill="#F1F4F8" stroke="#DBE1EA"/>
+                  <text x="52" y="210" font-family="JetBrains Mono" font-size="11" fill="#475569" text-anchor="middle">DW3(Region)</text>
                 </g>
 
-                <g class="lin-rect" data-target="ddl-dim-product" onclick="flashDDL('ddl-dim-product')">
-                  <rect x="138" y="65"  width="120" height="50" rx="8" fill="#FAF4DD" stroke="#ECE0AB" stroke-dasharray="4 3"/>
-                  <text x="198" y="85" font-family="JetBrains Mono" font-size="11" fill="#A16207" text-anchor="middle">dim_product</text>
-                  <text x="198" y="102" font-family="Inter" font-size="10" fill="#A16207" text-anchor="middle">+ 2 columns</text>
+                <g class="lin-rect">
+                  <rect x="138" y="65"  width="120" height="50" rx="8" fill="#FAF4DD" stroke="#ECE0AB"/>
+                  <text x="198" y="85" font-family="JetBrains Mono" font-size="11" fill="#A16207" text-anchor="middle">Silver Cleanse</text>
+                  <text x="198" y="102" font-family="Inter" font-size="10" fill="#A16207" text-anchor="middle">transform_sales.py</text>
                 </g>
 
-                <g class="lin-rect" data-target="ddl-mart" onclick="flashDDL('ddl-mart')">
+                <g class="lin-rect">
                   <rect x="138" y="140" width="120" height="44" rx="8" fill="#FAF9F5" stroke="#A8A29E"/>
-                  <text x="198" y="160" font-family="JetBrains Mono" font-size="11" fill="#1C1917" text-anchor="middle">mart_product_yoy</text>
-                  <text x="198" y="174" font-family="Inter" font-size="10" fill="#57534E" text-anchor="middle">intermediate</text>
+                  <text x="198" y="160" font-family="JetBrains Mono" font-size="11" fill="#1C1917" text-anchor="middle">Gold Aggregation</text>
+                  <text x="198" y="174" font-family="Inter" font-size="10" fill="#57534E" text-anchor="middle">join_all.py</text>
                 </g>
 
-                <g class="lin-rect" data-target="ddl-final" onclick="flashDDL('ddl-final')">
+                <g class="lin-rect">
                   <rect x="296" y="100" width="118" height="50" rx="8" fill="#1C1917" stroke="#1C1917"/>
-                  <text x="355" y="121" font-family="JetBrains Mono" font-size="11" fill="#FAF9F5" text-anchor="middle">sku_</text>
-                  <text x="355" y="135" font-family="JetBrains Mono" font-size="11" fill="#FAF9F5" text-anchor="middle">rationalization</text>
-                  <text x="355" y="148" font-family="Inter" font-size="9" fill="#A8A29E" text-anchor="middle">final mart</text>
+                  <text x="355" y="121" font-family="JetBrains Mono" font-size="11" fill="#FAF9F5" text-anchor="middle">DM_Sales_Revenue</text>
+                  <text x="355" y="135" font-family="Inter" font-size="9" fill="#A8A29E" text-anchor="middle">final mart</text>
                 </g>
 
                 <g stroke="#A8A29E" stroke-width="1.2" fill="none" stroke-dasharray="3 3">
@@ -2737,128 +2745,257 @@ ALTER TABLE <span class="ty">dim_product</span> <span class="add">ADD COLUMN rev
                   <path d="M 258 162 C 280 162, 290 140, 296 128"/>
                 </g>
               </svg>
-              <div class="lin-help">click a node → DDL highlights below</div>
             </div>
 
-            <h4>DDL · existing-table extension <span class="anchor-jump" id="anchor-ext">preferred</span></h4>
-            <pre class="ddl" id="ddl-dim-product"><span class="cm">-- backward-compatible · 3 downstream reports verified</span>
-<span class="kw">ALTER TABLE</span> <span class="ty">dim_product</span>
-  <span class="add">ADD COLUMN margin_gain_yoy NUMERIC(8,4)</span>;
-
-<span class="kw">ALTER TABLE</span> <span class="ty">dim_product</span>
-  <span class="add">ADD COLUMN revenue_change_yoy NUMERIC(14,2)</span>;</pre>
-
-            <h4>DDL · new marts</h4>
-            <pre class="ddl" id="ddl-mart"><span class="kw">CREATE TABLE</span> <span class="ty">mart_product_yoy</span> (
-  product_line_id  <span class="ty">VARCHAR(64)</span>,
-  fy               <span class="ty">VARCHAR(8)</span>,
-  revenue_usd      <span class="ty">NUMERIC(14,2)</span>,
-  gross_margin_pct <span class="ty">NUMERIC(8,4)</span>
-)
-<span class="cm">-- partition: fy · cluster: product_line_id</span>;</pre>
-
-            <pre class="ddl" id="ddl-final"><span class="kw">CREATE VIEW</span> <span class="ty">sku_rationalization</span> <span class="kw">AS</span>
-  <span class="kw">SELECT</span> *
-  <span class="kw">FROM</span> <span class="ty">mart_product_yoy</span>
-  <span class="kw">WHERE</span> margin_gain_yoy &gt; 0
-    <span class="kw">AND</span> revenue_change_yoy &lt; 0;</pre>
+            <div style="height: 16px;"></div>
 
             <h4>Connections</h4>
             <div class="conn-row">
-              <div class="conn-icon" style="background: var(--ok-bg); color: var(--ok);">PG</div>
+              <div class="conn-icon" style="background: var(--ok-bg); color: var(--ok);">SF</div>
               <div class="conn-info">
-                <div class="conn-name">Postgres · orders</div>
-                <div class="conn-sub">prod/postgres/orders · rotated 14d ago</div>
+                <div class="conn-name">Salesforce</div>
+                <div class="conn-sub">sf_prod_01 · connected</div>
               </div>
               <span class="pill ok"><span class="dot"></span>ready</span>
             </div>
             <div class="conn-row">
-              <div class="conn-icon" style="background: var(--ok-bg); color: var(--ok);">PM</div>
+              <div class="conn-icon" style="background: var(--ok-bg); color: var(--ok);">ERP</div>
               <div class="conn-info">
-                <div class="conn-name">Products master · CDC</div>
-                <div class="conn-sub">prod/erp/products_master</div>
+                <div class="conn-name">Products master</div>
+                <div class="conn-sub">prod/erp/products · connected</div>
               </div>
               <span class="pill ok"><span class="dot"></span>ready</span>
             </div>
-            <div class="conn-row" style="background: var(--warn-bg); border-color: var(--warn-line);">
-              <div class="conn-icon" style="background: var(--warn); color:#fff;">FF</div>
+            <div class="conn-row">
+              <div class="conn-icon" style="background: var(--ok-bg); color: var(--ok);">HR</div>
               <div class="conn-info">
-                <div class="conn-name">Freight cost feed · S3</div>
-                <div class="conn-sub">prod/3pl/freight · <b>awaiting credentials</b></div>
+                <div class="conn-name">Region mapping</div>
+                <div class="conn-sub">prod/taxonomy/regions · connected</div>
               </div>
-              <button class="btn cta sm">Configure</button>
+              <span class="pill ok"><span class="dot"></span>ready</span>
             </div>
 
-            <h4>Schedule</h4>
-            <div class="card">
-              <div class="twocol">
-                <div class="field" style="margin-bottom:0;">
-                  <label>Cadence</label>
-                  <select><option>Daily · 04:00 ET</option><option>Hourly</option><option>Event-driven</option><option>Weekly</option></select>
-                </div>
-                <div class="field" style="margin-bottom:0;">
-                  <label>Cron</label>
-                  <input value="0 4 * * *" />
-                </div>
-              </div>
-            </div>
-            <div class="card" style="background: var(--info-bg); border-color: var(--info-line);">
-              <p style="color: var(--info);"><b>Cost projection.</b> Daily ~$4.20/mo. Hourly ~$28/mo with no business gain — orders settles overnight.</p>
-            </div>
           </div>
 
-          <!-- Output panel: JSON live + summary preview -->
+          <!-- Output panel -->
           <div class="panel" id="panel-output">
-            <h3>Spark Workflow</h3>
-            <p>The live tool-call payload — same surface a calling agent would POST to submit to the Spark cluster.</p>
+            <h4 style="font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-2); margin: 0 0 10px;">Output JSONs</h4>
+            <div id="dynamic-json-container"></div>
+          </div>
 
-            <h4>Live payload <span class="anchor-jump">POST /v1/spark/submit</span></h4>
-            <div class="json-tip"><b>Always live.</b> Reflects the current conversation state. Edits to plan, schedule, or connections update this immediately.</div>
-
-            <!-- JSON actions: copy + download -->
-            <div class="json-actions">
-              <button class="btn sm" onclick="copyJsonPayload(event)" id="copyJsonBtn">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-                <span>Copy</span>
-              </button>
-              <button class="btn sm" onclick="downloadJsonPayload()">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                <span>Download</span>
-              </button>
-              <span class="json-actions-meta" id="copyJsonMeta">.json · ~1.2 KB</span>
+          <!-- Run/DryRun panel -->
+          <div class="panel" id="panel-run">
+            <h3 style="margin: 0 0 16px 0;">Execution & Schedule</h3>
+            
+            <!-- Section 1: Validation & Test Run -->
+            <div class="card" style="margin-bottom: 24px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 12px; border-bottom: 1px solid var(--line); padding-bottom: 12px;">
+                <div>
+                  <h4 style="font-size: 13px; font-weight: 600; color: var(--ink-1); margin: 0 0 4px 0;">Validation & Test Run</h4>
+                  <p style="font-size: 12px; color: var(--ink-2); margin: 0;">Perform a dry run to validate pipeline logic before deploying.</p>
+                </div>
+                <button class="btn sm" style="border-color: var(--brand); color: var(--brand); font-weight: 500;" onclick="simulateDryRun(this)">DryRun</button>
+              </div>
+              <h4 style="font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-3); margin: 0 0 10px;">Results</h4>
+              <div id="dryrun-results">
+                <div class="pending-block" style="margin:0;">No dry runs executed yet.</div>
+              </div>
             </div>
 
-            <pre class="json-pre" id="livePayloadJson">{
-  <span class="k">"workflow_id"</span>: <span class="s">"wf_spark_revenue_yoy"</span>,
-  <span class="k">"engine"</span>: <span class="s">"apache_spark_3.4"</span>,
-  <span class="k">"jobs"</span>: [
-    {
-      <span class="k">"id"</span>: <span class="s">"job_source_ingest"</span>,
-      <span class="k">"layer"</span>: <span class="s">"source"</span>,
-      <span class="k">"source"</span>: <span class="s">"orders_system"</span>,
-      <span class="k">"spark_config"</span>: { <span class="k">"spark.executor.memory"</span>: <span class="s">"4g"</span> }
-    },
-    {
-      <span class="k">"id"</span>: <span class="s">"job_dw_integration"</span>,
-      <span class="k">"layer"</span>: <span class="s">"dw"</span>,
-      <span class="k">"depends_on"</span>: [<span class="s">"job_source_ingest"</span>],
-      <span class="k">"transform"</span>: <span class="s">"dw_transform.py"</span>
-    },
-    {
-      <span class="k">"id"</span>: <span class="s">"job_dm_aggregation"</span>,
-      <span class="k">"layer"</span>: <span class="s">"dm"</span>,
-      <span class="k">"depends_on"</span>: [<span class="s">"job_dw_integration"</span>],
-      <span class="k">"sql_ref"</span>: <span class="s">"dm_aggregation.sql"</span>
-    }
-  ],
-  <span class="k">"schedule"</span>: { <span class="k">"cron"</span>: <span class="s">"0 4 * * *"</span> }
-}</pre>
+            <script>
+              function simulateDryRun(btn) {
+                const resultsDiv = document.getElementById('dryrun-results');
+                btn.disabled = true;
+                btn.textContent = 'Running...';
+                resultsDiv.innerHTML = '<div class="pending-block" style="margin:0; text-align:center;"><span style="display:inline-block; animation: spin 1s linear infinite;">⏳</span> Executing pipeline...</div>';
+                
+                setTimeout(() => {
+                  btn.disabled = false;
+                  btn.textContent = 'DryRun';
+                  resultsDiv.innerHTML = `
+                    <div style="background: #fff; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-top: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
+                      <div style="padding: 10px 12px; background: var(--bg-soft); border-bottom: 1px solid var(--line); display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-size: 12px; font-weight: 600; color: var(--ink-1);">Data Preview: DM_Sales_Revenue</span>
+                        <span style="font-size: 11px; color: var(--ink-3); background: #e2e8f0; padding: 2px 6px; border-radius: 4px;">~340 rows · 0% Nulls</span>
+                      </div>
+                      <div style="overflow-x: auto;">
+                        <table style="width: 100%; border-collapse: collapse; font-size: 12px; text-align: left;">
+                          <thead style="background: #f8fafc; color: var(--ink-2); font-size: 11px; text-transform: uppercase;">
+                            <tr>
+                              <th style="padding: 8px 12px; border-bottom: 1px solid var(--line);">stage_name</th>
+                              <th style="padding: 8px 12px; border-bottom: 1px solid var(--line);">month</th>
+                              <th style="padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: right;">total_revenue</th>
+                              <th style="padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: right;">deal_count</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr style="border-bottom: 1px solid #f1f5f9;">
+                              <td style="padding: 8px 12px; color: var(--ink-1);">Closed Won</td>
+                              <td style="padding: 8px 12px; color: var(--ink-2);">2024-01-01</td>
+                              <td style="padding: 8px 12px; color: #10b981; text-align: right; font-weight: 500;">$1,420,500.00</td>
+                              <td style="padding: 8px 12px; color: var(--ink-2); text-align: right;">124</td>
+                            </tr>
+                            <tr style="border-bottom: 1px solid #f1f5f9; background: #fafafa;">
+                              <td style="padding: 8px 12px; color: var(--ink-1);">Closed Won</td>
+                              <td style="padding: 8px 12px; color: var(--ink-2);">2024-02-01</td>
+                              <td style="padding: 8px 12px; color: #10b981; text-align: right; font-weight: 500;">$2,105,300.00</td>
+                              <td style="padding: 8px 12px; color: var(--ink-2); text-align: right;">188</td>
+                            </tr>
+                            <tr style="border-bottom: 1px solid #f1f5f9;">
+                              <td style="padding: 8px 12px; color: var(--ink-1);">Closed Won</td>
+                              <td style="padding: 8px 12px; color: var(--ink-2);">2024-03-01</td>
+                              <td style="padding: 8px 12px; color: #10b981; text-align: right; font-weight: 500;">$1,850,000.00</td>
+                              <td style="padding: 8px 12px; color: var(--ink-2); text-align: right;">156</td>
+                            </tr>
+                            <tr style="background: #fafafa;">
+                              <td style="padding: 8px 12px; color: var(--ink-1);">Closed Won</td>
+                              <td style="padding: 8px 12px; color: var(--ink-2);">2024-04-01</td>
+                              <td style="padding: 8px 12px; color: #10b981; text-align: right; font-weight: 500;">$3,450,100.00</td>
+                              <td style="padding: 8px 12px; color: var(--ink-2); text-align: right;">291</td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  `;
+                }, 1200);
+              }
+            </script>
 
-            <h4>Summary spec preview</h4>
-            <div class="pending-block">Generated at deploy. Will include: question, plain-English answer, sample rows, glossary of metrics with sources, and "other ways to slice this."</div>
+            <div style="height: 32px;"></div>
 
-            <h4>Run history</h4>
-            <div class="pending-block">No runs yet · pre-deploy</div>
+            <!-- Section 2: Workflow Run & Schedule -->
+            <div class="card" style="padding: 0; overflow: hidden;">
+              <!-- Tabs for Run vs Schedule vs Git -->
+              <div style="display:flex; border-bottom: 1px solid var(--line); background: var(--bg-soft);">
+                <button class="deploy-tab on" onclick="switchDeployTab(this, 'run')" style="flex:1; padding: 12px; background: none; border: none; border-bottom: 2px solid var(--ink-1); font-size: 13px; font-weight: 600; color: var(--ink-1); cursor: pointer;">Run Now</button>
+                <button class="deploy-tab" onclick="switchDeployTab(this, 'schedule')" style="flex:1; padding: 12px; background: none; border: none; border-bottom: 2px solid transparent; font-size: 13px; font-weight: 600; color: var(--ink-3); cursor: pointer;">Schedule</button>
+                <button class="deploy-tab" onclick="switchDeployTab(this, 'git')" style="flex:1; padding: 12px; background: none; border: none; border-bottom: 2px solid transparent; font-size: 13px; font-weight: 600; color: var(--ink-3); cursor: pointer;">Git Push</button>
+              </div>
+              <script>
+                function switchDeployTab(btn, target) {
+                  const p = btn.closest('.card');
+                  p.querySelectorAll('.deploy-tab').forEach(t => {
+                    t.classList.remove('on');
+                    t.style.borderBottomColor = 'transparent';
+                    t.style.color = 'var(--ink-3)';
+                  });
+                  btn.classList.add('on');
+                  btn.style.borderBottomColor = 'var(--ink-1)';
+                  btn.style.color = 'var(--ink-1)';
+                  
+                  p.querySelectorAll('.deploy-content').forEach(c => c.style.display = 'none');
+                  p.querySelector('.deploy-content-' + target).style.display = 'block';
+                }
+              </script>
+
+              <!-- Run Now Content -->
+              <div class="deploy-content deploy-content-run" style="padding: 16px; display: block;">
+                <div style="margin-bottom: 16px;">
+                  <h4 style="font-size: 13px; font-weight: 600; color: var(--ink-1); margin: 0 0 4px 0;">Ad-hoc Execution</h4>
+                  <p style="font-size: 12px; color: var(--ink-2); margin: 0;">Trigger a live execution of this workflow immediately. This will bypass the schedule and run all configured tasks right now.</p>
+                </div>
+                <button class="btn cta" style="width: 100%;">Run Now</button>
+              </div>
+
+              <!-- Schedule Content -->
+              <div class="deploy-content deploy-content-schedule" style="padding: 16px; display: none;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 16px;">
+                  <h4 style="font-size: 13px; font-weight: 600; color: var(--ink-1); margin: 0;">Schedule Settings</h4>
+                  <button class="btn sm" style="color: var(--brand); border-color: var(--brand);">Save Schedule</button>
+                </div>
+                
+                <div class="field" style="margin-bottom: 12px;">
+                  <label style="font-size: 13px; font-weight: 600; color: var(--ink-1); margin-bottom: 4px; display: block;">Job Name</label>
+                  <input type="text" value="sales_summary_dm" style="width: 100%; padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; box-sizing: border-box; font-size: 13px; color: var(--ink-1);" />
+                </div>
+                
+                <div class="field" style="margin-bottom: 12px;">
+                  <label style="font-size: 13px; font-weight: 600; color: var(--ink-1); margin-bottom: 4px; display: block;">Schedule Type</label>
+                  <select style="width: 100%; padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; box-sizing: border-box; font-size: 13px; background: #fff; color: var(--ink-1);">
+                    <option>Cron Expression</option>
+                    <option>Scheduled</option>
+                    <option>Continuous</option>
+                  </select>
+                </div>
+                
+                <div class="field" style="margin-bottom: 12px;">
+                  <label style="font-size: 13px; font-weight: 600; color: var(--ink-1); margin-bottom: 4px; display: block;">Cron Expression</label>
+                  <input type="text" value="0 2 * * *" style="width: 100%; padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; box-sizing: border-box; font-size: 13px; color: var(--ink-1);" />
+                  <div style="font-size: 11.5px; color: var(--ink-3); margin-top: 6px;">Format: minute hour day month day-of-week</div>
+                </div>
+                
+                <div style="margin-bottom: 16px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                  <label style="font-size: 13px; font-weight: 600; color: var(--ink-1); margin-right: 4px;">Quick Templates:</label>
+                  <button class="btn sm" style="background:#fff; border: 1px solid var(--line); color: var(--ink-2); font-weight: normal; padding: 4px 10px; height: auto;">Midnight</button>
+                  <button class="btn sm" style="background:#fff; border: 1px solid var(--line); color: var(--ink-2); font-weight: normal; padding: 4px 10px; height: auto;">2:00 AM</button>
+                  <button class="btn sm" style="background:#fff; border: 1px solid var(--line); color: var(--ink-2); font-weight: normal; padding: 4px 10px; height: auto;">Every 6 hours</button>
+                  <button class="btn sm" style="background:#fff; border: 1px solid var(--line); color: var(--ink-2); font-weight: normal; padding: 4px 10px; height: auto;">Weekly (Sunday)</button>
+                </div>
+                
+                <div class="field" style="margin-bottom: 16px;">
+                  <label style="font-size: 13px; font-weight: 600; color: var(--ink-1); margin-bottom: 4px; display: block;">Timezone</label>
+                  <select style="width: 100%; padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; box-sizing: border-box; font-size: 13px; background: #fff; color: var(--ink-1);">
+                    <option>Asia/Kolkata (IST)</option>
+                    <option>UTC</option>
+                    <option>America/New_York</option>
+                  </select>
+                </div>
+
+                <div class="card" style="background: #e0f8fa; border: none; margin:0; border-radius: 8px; padding: 12px 16px;">
+                  <div style="display:flex; align-items:center; gap: 6px; margin-bottom: 8px;">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="color: #0d7580;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                    <strong style="color: #0d7580; font-size: 13.5px;">Preview:</strong>
+                  </div>
+                  <p style="color: #0d7580; margin:0; font-size: 13px;">Next run: <b>Tomorrow at 2:00 AM IST</b></p>
+                </div>
+              </div>
+
+              <!-- Git Push Content -->
+              <div class="deploy-content deploy-content-git" style="padding: 16px; display: none;">
+                <div style="margin-bottom: 16px;">
+                  <h4 style="font-size: 13px; font-weight: 600; color: var(--ink-1); margin: 0 0 4px 0;">Deploy to Git</h4>
+                  <p style="font-size: 12px; color: var(--ink-2); margin: 0;">Commit the pipeline configuration as code and create a Pull Request for review.</p>
+                </div>
+
+                <div class="field" style="margin-bottom: 12px;">
+                  <label style="font-size: 13px; font-weight: 600; color: var(--ink-1); margin-bottom: 4px; display: block;">Repository</label>
+                  <input type="text" value="acme-corp/data-pipelines" disabled style="width: 100%; padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; box-sizing: border-box; font-size: 13px; color: var(--ink-3); background: var(--bg-soft); cursor: not-allowed;" />
+                </div>
+                
+                <div class="field" style="margin-bottom: 12px;">
+                  <label style="font-size: 13px; font-weight: 600; color: var(--ink-1); margin-bottom: 4px; display: block;">Branch Name</label>
+                  <input type="text" value="feature/sales-revenue-mart" style="width: 100%; padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; box-sizing: border-box; font-size: 13px; color: var(--ink-1);" />
+                </div>
+
+                <div class="field" style="margin-bottom: 16px;">
+                  <label style="font-size: 13px; font-weight: 600; color: var(--ink-1); margin-bottom: 4px; display: block;">Commit Message</label>
+                  <textarea rows="2" style="width: 100%; padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; box-sizing: border-box; font-size: 13px; color: var(--ink-1); font-family: inherit;">Add new sales revenue aggregation pipeline and mart definition</textarea>
+                </div>
+
+                <button class="btn cta" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;" onclick="simulateGitPush(this)">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15h-2v-2h2v2zm0-4h-2V7h2v6zm5-4h-2V7h2v2z"/></svg>
+                  Create Pull Request
+                </button>
+                <div id="git-result" style="margin-top: 12px; display: none;">
+                  <div style="padding: 10px 12px; background: #ecfdf5; border: 1px solid #10b981; border-radius: 6px; font-size: 12px; color: #065f46; display: flex; align-items: center; justify-content: space-between;">
+                    <span>PR created successfully!</span>
+                    <a href="#" style="color: #059669; font-weight: 600; text-decoration: underline;">View on GitHub ↗</a>
+                  </div>
+                </div>
+              </div>
+              <script>
+                function simulateGitPush(btn) {
+                  btn.disabled = true;
+                  btn.innerHTML = '<span style="display:inline-block; animation: spin 1s linear infinite;">⏳</span> Pushing to remote...';
+                  setTimeout(() => {
+                    btn.style.display = 'none';
+                    document.getElementById('git-result').style.display = 'block';
+                  }, 1500);
+                }
+              </script>
+
+            </div>
           </div>
 
         </div>
@@ -3370,6 +3507,119 @@ ALTER TABLE <span class="ty">dim_product</span> <span class="add">ADD COLUMN rev
     `;
   }
 
+  // ---------- dynamic json rendering ----------
+  const pipelineDesign = [
+    { id: "Orchestration & Settings", tiers: ["WorkflowJSON"] },
+    { id: "DW1(Sales)", tiers: ["bronze", "silver", "gold"] },
+    { id: "DW2(Products)", tiers: ["bronze", "silver", "gold"] },
+    { id: "DW3(Region)", tiers: ["bronze", "silver", "gold"] },
+    { id: "DM(Sales_revenue)", tiers: ["gold"] }
+  ];
+
+  function renderDynamicJson() {
+    const container = document.getElementById('dynamic-json-container');
+    if (!container) return;
+    
+    let html = '';
+    
+    pipelineDesign.forEach(node => {
+      // Create accordion group
+      html += `<div class="json-tier-group">`;
+      html += `<div class="json-tier-header" onclick="const c = this.nextElementSibling; const icon = this.querySelector('.group-acc-icon'); if(c.style.display==='none'){c.style.display='flex'; icon.textContent='−';}else{c.style.display='none'; icon.textContent='+';}">`;
+      html += `  <div class="group-acc-icon" style="font-size: 18px; width: 16px; text-align: center; font-weight: 400; color: var(--ink-3); user-select: none;">−</div>`;
+      html += `  <span class="json-tier-icon">⚙️</span>`;
+      html += `  <strong>${node.id}</strong>`;
+      html += `</div>`;
+      
+      html += `<div class="json-tier-content">`;
+      node.tiers.forEach(tier => {
+        let dotColor = "var(--ink-4)";
+        let tierLabel = tier;
+        if(tier.toLowerCase() === 'bronze') { dotColor = "#C2410C"; tierLabel = "Bronze Tier"; }
+        else if(tier.toLowerCase() === 'silver') { dotColor = "#475569"; tierLabel = "Silver Tier"; }
+        else if(tier.toLowerCase() === 'gold') { dotColor = "#D97706"; tierLabel = "Gold Tier"; }
+        else { dotColor = "#8B5CF6"; }
+        
+        let dummyJson = "{}";
+        let dummyScript = "";
+        let hasScript = false;
+
+        if(tier.toLowerCase() === 'bronze') { 
+          dummyJson = `{ "job_id": "bronze_acme_sales_ingest", "layer": "bronze", "source": { "connection": { "type": "salesforce", "mode": "ref", "connection_id": "sf_prod_01" }, "dataset": { "type": "table", "name": "opportunities" }, "options": { "fetch_size": 10000 } }, "extraction": { "mode": "incremental" } }`; 
+        }
+        else if(tier.toLowerCase() === 'silver') { 
+          dummyJson = `{ "job_id": "silver_acme_sales_clean", "layer": "silver", "transform": "cleanse_sales.py" }`;
+          dummyScript = `CREATE OR REPLACE TABLE silver.opportunities AS\nSELECT\n  id,\n  name,\n  amount,\n  stage_name,\n  close_date,\n  CAST(is_won AS BOOLEAN) AS is_won,\n  CURRENT_TIMESTAMP() AS processed_at\nFROM bronze.opportunities\nWHERE is_deleted = false;`;
+          hasScript = true;
+        }
+        else if(tier.toLowerCase() === 'gold') { 
+          dummyJson = `{ "job_id": "gold_acme_sales_agg", "layer": "gold", "transform": "aggregate_sales.py" }`;
+          dummyScript = `CREATE OR REPLACE VIEW gold.sales_summary AS\nSELECT\n  stage_name,\n  DATE_TRUNC('month', close_date) AS month,\n  SUM(amount) AS total_revenue,\n  COUNT(id) AS deal_count\nFROM silver.opportunities\nWHERE is_won = true\nGROUP BY 1, 2;`;
+          hasScript = true;
+        }
+        else { 
+          dummyJson = `{ "job_id": "orchestrate", "cron": "0 4 * * *" }`; 
+        }
+
+        html += `<div class="json-tier-container" style="border-radius: 10px; margin-bottom: 8px; border: 1px solid var(--line); overflow: hidden;">`;
+        html += `  <div class="json-tier-row" style="background: var(--bg-elev);" onclick="const b = this.nextElementSibling; const icon = this.querySelector('.row-acc-icon'); if(b.style.display==='none'){b.style.display='block'; icon.textContent='−';}else{b.style.display='none'; icon.textContent='+';}">`;
+        html += `    <div class="json-tier-left">`;
+        html += `      <div class="row-acc-icon" style="font-size: 16px; width: 14px; text-align: center; font-weight: 500; color: var(--ink-3); user-select: none;">+</div>`;
+        html += `      <div class="json-dot" style="background-color: ${dotColor}; box-shadow: 0 0 8px ${dotColor}; border: 1px solid rgba(255,255,255,0.2);"></div>`;
+        html += `      <strong style="font-size: 13.5px;">${tierLabel}</strong>`;
+        html += `      <span class="pill" style="font-size: 10px; margin-left: 8px; background: rgba(16, 185, 129, 0.1); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.2);">Ready</span>`;
+        html += `    </div>`;
+        html += `    <div class="json-tier-right" style="display:flex; gap: 6px;">`;
+        html += `      <button class="btn sm" style="background: var(--bg-surface); border: 1px solid var(--line); color: var(--ink-2); font-weight: normal; padding: 4px 10px; height: auto;" onclick="event.stopPropagation();">Copy JSON</button>`;
+        html += `      <button class="btn sm" style="background: var(--bg-surface); border: 1px solid var(--line); color: var(--ink-2); font-weight: normal; padding: 4px 10px; height: auto;" onclick="event.stopPropagation();">Validate</button>`;
+        html += `    </div>`;
+        html += `  </div>`;
+        html += `  <div class="json-tier-body" style="display: none; padding: 0 16px 16px 16px; background: var(--bg-elev); border-top: 1px solid var(--line);">`;
+        if (hasScript) {
+          html += `    <div class="tier-tabs" style="display: flex; gap: 16px; border-bottom: 1px solid var(--line); margin-bottom: 16px; padding-top: 12px;">`;
+          html += `      <button class="tier-tab on" onclick="window.switchTierTab(this, 'json')" style="background:none; border:none; border-bottom: 2px solid var(--brand); padding: 6px 0; font-size: 12px; cursor: pointer; color: var(--brand); font-weight: 600;">JSON Config</button>`;
+          html += `      <button class="tier-tab" onclick="window.switchTierTab(this, 'script')" style="background:none; border:none; border-bottom: 2px solid transparent; padding: 6px 0; font-size: 12px; cursor: pointer; color: var(--ink-3); font-weight: 500;">Transformation Script</button>`;
+          html += `    </div>`;
+          html += `    <div class="tier-tab-content tier-content-json" style="display: block;">`;
+          html += `      <pre class="json-pre" style="margin:0; font-size:11.5px; background:#1e1e1e; color:#d4d4d4; padding:16px; border-radius:8px; border:1px solid #333; overflow-x:auto;">${JSON.stringify(JSON.parse(dummyJson), null, 2)}</pre>`;
+          html += `    </div>`;
+          html += `    <div class="tier-tab-content tier-content-script" style="display: none;">`;
+          html += `      <pre class="json-pre" style="margin:0; font-size:11.5px; background:#1e1e1e; color:#ce9178; padding:16px; border-radius:8px; border:1px solid #333; overflow-x:auto;">${dummyScript}</pre>`;
+          html += `    </div>`;
+        } else {
+          html += `    <pre class="json-pre" style="margin:0; margin-top:16px; font-size:11.5px; background:#1e1e1e; color:#d4d4d4; padding:16px; border-radius:8px; border:1px solid #333; overflow-x:auto;">${JSON.stringify(JSON.parse(dummyJson), null, 2)}</pre>`;
+        }
+        html += `  </div>`;
+        html += `</div>`;
+      });
+      html += `</div>`;
+      html += `</div>`;
+    });
+    
+    container.innerHTML = html;
+  }
+  
+  window.switchTierTab = function(btn, type) {
+    const tabs = btn.parentElement.querySelectorAll('.tier-tab');
+    tabs.forEach(t => {
+      t.style.borderBottomColor = 'transparent';
+      t.style.color = 'var(--ink-3)';
+    });
+    btn.style.borderBottomColor = 'var(--ink-1)';
+    btn.style.color = 'var(--ink-1)';
+
+    const body = btn.closest('.json-tier-body');
+    body.querySelectorAll('.tier-tab-content').forEach(c => c.style.display = 'none');
+    body.querySelector('.tier-content-' + type).style.display = 'block';
+  };
+  
+  // Call it immediately if DOM is ready
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', renderDynamicJson);
+  } else {
+    renderDynamicJson();
+  }
+
   // ---------- composer auto-grow ----------
   const ta = document.getElementById('dockInput');
   if (ta) {
@@ -3424,6 +3674,23 @@ ALTER TABLE <span class="ty">dim_product</span> <span class="add">ADD COLUMN rev
        if(bldBtn) bldBtn.classList.add('active');
     });
   });
+
+  // Toggle Left Rail Navigation
+  window.toggleRail = function() {
+    const rail = document.getElementById('global-rail');
+    const toggleBtn = document.getElementById('rail-toggle-btn');
+    const expandIcon = document.getElementById('rail-expand-icon');
+    
+    if (rail.classList.contains('expanded')) {
+      rail.classList.remove('expanded');
+      toggleBtn.style.display = 'none';
+      expandIcon.style.display = 'flex';
+    } else {
+      rail.classList.add('expanded');
+      toggleBtn.style.display = 'flex';
+      expandIcon.style.display = 'none';
+    }
+  };
 
   // Topbar Breadcrumb click to go back to projects
   const breadcrumbLinks = document.querySelectorAll('.crumb-link');
